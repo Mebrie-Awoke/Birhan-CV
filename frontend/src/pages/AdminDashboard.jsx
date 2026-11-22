@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Activity, CreditCard, FileText, RefreshCw, ShieldCheck, Sparkles, Users, UserCheck, Search, AlertCircle } from 'lucide-react'
 import { adminApi } from '../api/admin'
+import { useAuth } from '../auth/AuthContext'
 
 const sections = [
   ['users', 'Users'], ['resumes', 'Resumes'], ['analyses', 'AI analyses'],
   ['cover-letters', 'Cover letters'], ['subscriptions', 'Subscriptions'],
-  ['payments', 'Payments'], ['audit-logs', 'Audit log'],
+  ['payments', 'Payments'], ['audit-logs', 'Audit log'], ['settings', 'Platform settings'],
 ]
 
 function Metric({ label, value, icon: Icon }) {
@@ -19,6 +20,7 @@ export default function AdminDashboard() {
   const [search, setSearch] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const { isSuperuser } = useAuth()
 
   const load = useCallback(async () => {
     setBusy(true); setError('')
@@ -39,7 +41,7 @@ export default function AdminDashboard() {
     } catch (e) { setError(e.response?.data?.detail || 'Could not update this account.') }
   }
 
-  async function toggleAdmin(user) {
+  async function updateSetting(key, value) {\n    try { await adminApi.updateSettings({ [key]: value }); await load() }\n    catch (e) { setError(e.response?.data?.detail || 'Could not update platform settings.') }\n  }\n\n  async function toggleAdmin(user) {
     try {
       await adminApi.updateUser(user.id, { is_staff: !user.is_staff })
       await load()
@@ -70,13 +72,13 @@ export default function AdminDashboard() {
       <nav className="admin-tabs" aria-label="Administration sections">
         {sections.map(([key, label]) => <button key={key} className={section === key ? 'selected' : ''} onClick={() => { setSection(key); setSearch('') }}>{label}</button>)}
       </nav>
-      {busy ? <div className="admin-empty">Loading records…</div> : rows.length === 0 ? <div className="admin-empty"><Activity size={22}/><strong>No records found</strong><span>There are no matching records in this section.</span></div> :
+      {section === 'settings' ? <div className="admin-settings">{[['maintenance_mode','Maintenance mode','Temporarily restrict normal platform access.'],['registration_enabled','New registrations','Allow visitors to create accounts.'],['ai_enabled','AI features','Allow resume analysis and cover-letter generation.']].map(([key,label,help]) => <div className="admin-setting" key={key}><div><strong>{label}</strong><small>{help}</small></div><button className={data.results[0]?.[key] ? 'enabled' : ''} onClick={() => updateSetting(key, !Boolean(data.results[0]?.[key]))}>{data.results[0]?.[key] ? 'Enabled' : 'Disabled'}</button></div>)}</div> : busy ? <div className="admin-empty">Loading records…</div> : rows.length === 0 ? <div className="admin-empty"><Activity size={22}/><strong>No records found</strong><span>There are no matching records in this section.</span></div> :
         <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Record</th><th>Details</th><th>Status</th>{section === 'users' && <th>Actions</th>}</tr></thead><tbody>
           {rows.map(item => <tr key={item.id || item.tx_ref}>
             <td><strong>{item.username || item.full_name || item.title || item.tx_ref || item.action || item.id}</strong><small>{item.email || item.target_type || item.plan || item.currency || ''}</small></td>
             <td>{item.created_at ? new Date(item.created_at).toLocaleString() : item.updated_at ? new Date(item.updated_at).toLocaleString() : item.overall_score != null ? `Score: ${item.overall_score}` : item.amount ? `${item.amount} ${item.currency || ''}` : '—'}</td>
             <td><span className={`admin-status ${item.is_active === false || item.status === 'failed' ? 'inactive' : 'active'}`}>{item.is_active === false ? 'Disabled' : item.status || (item.is_staff ? 'Administrator' : item.plan || 'Active')}</span></td>
-            {section === 'users' && <td><div className="admin-actions"><button onClick={() => toggleUser(item)}>{item.is_active ? 'Disable' : 'Enable'}</button><button onClick={() => toggleAdmin(item)}>{item.is_staff ? 'Remove admin' : 'Make admin'}</button></div></td>}
+            {section === 'users' && <td><div className="admin-actions"><button onClick={() => toggleUser(item)}>{item.is_active ? 'Disable' : 'Enable'}</button>{isSuperuser && <button onClick={() => toggleAdmin(item)}>{item.is_staff ? 'Remove admin' : 'Make admin'}</button>}</div></td>}
           </tr>)}
         </tbody></table></div>}
     </section>

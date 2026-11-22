@@ -1,3 +1,4 @@
+# Runs Django checks and API tests against an isolated mongomock client.
 name: Backend checks
 on:
   push:

@@ -41,7 +41,12 @@ export default function AdminDashboard() {
     } catch (e) { setError(e.response?.data?.detail || 'Could not update this account.') }
   }
 
-  async function updateSetting(key, value) {\n    try { await adminApi.updateSettings({ [key]: value }); await load() }\n    catch (e) { setError(e.response?.data?.detail || 'Could not update platform settings.') }\n  }\n\n  async function toggleAdmin(user) {
+  async function updateSetting(key, value) {
+    try { await adminApi.updateSettings({ [key]: value }); await load() }
+    catch (e) { setError(e.response?.data?.detail || 'Could not update platform settings.') }
+  }
+
+  async function toggleAdmin(user) {
     try {
       await adminApi.updateUser(user.id, { is_staff: !user.is_staff })
       await load()

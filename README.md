@@ -45,7 +45,7 @@ git clone https://github.com/Mebrie-Awoke/Prospira.git
 cd Prospira/backend
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 ```
 
 2. Copy the root `.env.example` to `.env` and configure:

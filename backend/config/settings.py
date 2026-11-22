@@ -14,9 +14,11 @@ if not os.getenv("MONGODB_URI","").strip() and not DEBUG:raise ImproperlyConfigu
 ALLOWED_HOSTS=[x.strip() for x in os.getenv("DJANGO_ALLOWED_HOSTS","localhost,127.0.0.1,.onrender.com").split(",") if x.strip()]
 if DEBUG:ALLOWED_HOSTS += ["localhost","127.0.0.1","[::1]"]
 ROOT_URLCONF="config.urls";WSGI_APPLICATION="config.wsgi.application"
-INSTALLED_APPS=["django.contrib.staticfiles","rest_framework","corsheaders","core"]
+# auth/contenttypes are installed because SimpleJWT imports Django's auth base classes.
+# Product identity/password records are still exclusively stored in MongoDB.
+INSTALLED_APPS=["django.contrib.auth","django.contrib.contenttypes","django.contrib.staticfiles","rest_framework","corsheaders","core"]
 MIDDLEWARE=["corsheaders.middleware.CorsMiddleware","django.middleware.security.SecurityMiddleware","whitenoise.middleware.WhiteNoiseMiddleware","django.middleware.common.CommonMiddleware","django.middleware.clickjacking.XFrameOptionsMiddleware"]
-# Django system-check placeholder only; all product data and identity live in Atlas.
+# Ephemeral SQLite alias only for Django internals/tests; no product data is stored here.
 DATABASES={"default":{"ENGINE":"django.db.backends.sqlite3","NAME":":memory:"}}
 DEFAULT_AUTO_FIELD="django.db.models.BigAutoField"
 CORS_ALLOWED_ORIGINS=[x.strip() for x in os.getenv("CORS_ALLOWED_ORIGINS","http://localhost:5173").split(",") if x.strip()]

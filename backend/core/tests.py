@@ -51,3 +51,31 @@ class MongoBackendAPITests(APITestCase):
         self.client.credentials()
         self.register_and_login("other","other@example.com")
         self.assertEqual(self.client.get("/api/resumes/").data,[])
+
+    def test_regular_user_cannot_access_admin_api(self):
+        self.register_and_login()
+        response = self.client.get("/api/admin/overview/")
+        self.assertEqual(response.status_code, 403)
+
+    def test_staff_user_can_view_admin_overview_and_audit_log(self):
+        self.register_and_login()
+        self.mongo.prospira.users.update_one(
+            {"username_normalized": "tester"}, {"$set": {"is_staff": True}}
+        )
+        response = self.client.get("/api/admin/overview/")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["users"], 1)
+        listing = self.client.get("/api/admin/users/")
+        self.assertEqual(listing.status_code, 200, listing.data)
+        self.assertEqual(listing.data["count"], 1)
+
+    def test_staff_user_cannot_grant_admin_privileges(self):
+        self.register_and_login()
+        self.mongo.prospira.users.update_one(
+            {"username_normalized": "tester"}, {"$set": {"is_staff": True}}
+        )
+        response = self.client.patch(
+            "/api/admin/users/" + str(self.mongo.prospira.users.find_one({"username_normalized": "tester"})["_id"]) + "/",
+            {"is_staff": True}, format="json"
+        )
+        self.assertEqual(response.status_code, 403)

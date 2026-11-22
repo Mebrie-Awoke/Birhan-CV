@@ -10,7 +10,7 @@ class UserProfileAPIView(APIView):
     permission_classes=[IsAuthenticated]
     def get(self,request):
         u=request.user
-        return Response({"username":u.username,"email":u.email,"first_name":u.first_name,"last_name":u.last_name})
+        return Response({"username":u.username,"email":u.email,"first_name":u.first_name,"last_name":u.last_name,"is_staff":u.is_staff,"is_superuser":u.is_superuser})
     def patch(self,request):
         s=UserProfileSerializer(data=request.data,partial=True);s.is_valid(raise_exception=True);update=dict(s.validated_data)
         if "email" in update:

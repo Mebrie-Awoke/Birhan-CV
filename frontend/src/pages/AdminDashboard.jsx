@@ -46,7 +46,13 @@ export default function AdminDashboard() {
     catch (e) { setError(e.response?.data?.detail || 'Could not update platform settings.') }
   }
 
-  async function removeRecord(item) {\n    if (!window.confirm("Permanently delete this record? This cannot be undone.")) return\n    try { await adminApi.deleteRecord(section, item.id); await load() }\n    catch (e) { setError(e.response?.data?.detail || "Could not delete this record.") }\n  }\n\n  async function toggleSubscription(subscription) {
+  async function removeRecord(item) {
+    if (!window.confirm("Permanently delete this record? This cannot be undone.")) return
+    try { await adminApi.deleteRecord(section, item.id); await load() }
+    catch (e) { setError(e.response?.data?.detail || "Could not delete this record.") }
+  }
+
+  async function toggleSubscription(subscription) {
     try { await adminApi.updateSubscription(subscription.id, { plan: subscription.plan === "premium" ? "free" : "premium" }); await load() }
     catch (e) { setError(e.response?.data?.detail || "Could not update subscription.") }
   }

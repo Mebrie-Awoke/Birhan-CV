@@ -1,5 +1,5 @@
 import { Component } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import AppShell from './components/layout/AppShell'
 import AuthPage from './pages/AuthPage'
@@ -58,7 +58,7 @@ function ProtectedLayout() {
 function AdminLayout() {
   const { isStaff, profileLoaded } = useAuth()
   if (!profileLoaded) return <div className="page-content">Loading permissions…</div>
-  return isStaff ? <ProtectedLayout /> : <Navigate to="/" replace />
+  return isStaff ? <Outlet /> : <Navigate to="/" replace />
 }
 
 function AppRoutes() {

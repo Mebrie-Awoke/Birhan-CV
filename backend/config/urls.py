@@ -71,7 +71,6 @@ urlpatterns=[
  path("api/admin/overview/",AdminOverviewAPIView.as_view(),name="admin-overview"),
  path("api/admin/<str:section>/",AdminCollectionAPIView.as_view(),name="admin-collection"),
  path("api/admin/<str:section>/<str:pk>/",AdminCollectionAPIView.as_view(),name="admin-record"),
- path("api/admin/<str:section>/",AdminCollectionAPIView.as_view(),name="admin-settings"),
  path("api/",include("resumes.urls")),
  path("api/account/",include("accounts.urls")),
  path("api/analyzer/",include("analyzer.urls")),

@@ -12,6 +12,7 @@ import Dashboard from './pages/Dashboard'
 import LandingPage from './pages/LandingPage'
 import ProfilePage from './pages/ProfilePage'
 import SettingsPage from './pages/SettingsPage'
+import AdminDashboard from './pages/AdminDashboard'
 import MyResumes from './pages/MyResumes'
 import ResumeDetail from './pages/ResumeDetail'
 import ResumeBuilder from './pages/ResumeBuilder'
@@ -54,6 +55,12 @@ function ProtectedLayout() {
   return isAuthenticated ? <AppShell /> : <Navigate to="/login" replace />
 }
 
+function AdminLayout() {
+  const { isStaff, profileLoaded } = useAuth()
+  if (!profileLoaded) return <div className="page-content">Loading permissions…</div>
+  return isStaff ? <ProtectedLayout /> : <Navigate to="/" replace />
+}
+
 function AppRoutes() {
   const { isAuthenticated } = useAuth()
 
@@ -77,6 +84,7 @@ function AppRoutes() {
         <Route path="/resumes/:id/edit" element={<ResumeBuilder />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route element={<AdminLayout />}><Route path="/admin" element={<AdminDashboard />} /></Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

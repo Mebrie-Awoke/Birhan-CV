@@ -11,6 +11,7 @@ from core.mongo import ping,collections,ensure_indexes
 from core.principals import MongoUser
 from core.tokens import issue_tokens
 from resumes.views import ResumePhotoFileAPIView
+from core.admin_api import AdminOverviewAPIView,AdminCollectionAPIView
 import re
 
 @require_safe
@@ -67,6 +68,10 @@ urlpatterns=[
  path("api/token/",TokenView.as_view(),name="token_obtain_pair"),
  path("api/token/refresh/",RefreshTokenView.as_view(),name="token_refresh"),
  path("api/resume-photo/<str:token>/",ResumePhotoFileAPIView.as_view(),name="resume-photo-file"),
+ path("api/admin/overview/",AdminOverviewAPIView.as_view(),name="admin-overview"),
+ path("api/admin/<str:section>/",AdminCollectionAPIView.as_view(),name="admin-collection"),
+ path("api/admin/<str:section>/<str:pk>/",AdminCollectionAPIView.as_view(),name="admin-record"),
+ path("api/admin/<str:section>/",AdminCollectionAPIView.as_view(),name="admin-settings"),
  path("api/",include("resumes.urls")),
  path("api/account/",include("accounts.urls")),
  path("api/analyzer/",include("analyzer.urls")),

@@ -34,3 +34,8 @@ def ping():
     get_client().admin.command("ping")
     ensure_indexes()
     return True
+
+def feature_enabled(name, default=True):
+    """Read a platform feature flag; defaults preserve normal operation."""
+    doc = collections()["system_settings"].find_one({"_id": "platform"}, {name: 1})
+    return bool(doc.get(name, default)) if doc else default

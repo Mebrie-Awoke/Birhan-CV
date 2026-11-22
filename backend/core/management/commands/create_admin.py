@@ -1,5 +1,6 @@
 from django.core.management.base import BaseCommand, CommandError
 from django.contrib.auth.hashers import make_password
+from getpass import getpass
 from core.mongo import collections, ensure_indexes
 
 
@@ -9,12 +10,12 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--username", required=True)
         parser.add_argument("--email", required=True)
-        parser.add_argument("--password", required=True)
+        parser.add_argument("--password", required=False)
 
     def handle(self, *args, **options):
         username = options["username"].strip()
         email = options["email"].strip().lower()
-        password = options["password"]
+        password = options["password"] or getpass("Administrator password (min 14 characters): ")
         if len(username) < 3 or len(password) < 14:
             raise CommandError("Username must be at least 3 characters and password at least 14 characters.")
         ensure_indexes()

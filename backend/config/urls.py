@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 from bson import ObjectId
 from django.contrib.auth.hashers import check_password,make_password
 from rest_framework_simplejwt.tokens import RefreshToken
-from core.mongo import ping,collections,ensure_indexes
+from core.mongo import ping,collections,ensure_indexes,feature_enabled
 from core.principals import MongoUser
 from core.tokens import issue_tokens
 from resumes.views import ResumePhotoFileAPIView
@@ -23,6 +23,8 @@ def health_check(request):
 class RegisterView(APIView):
     permission_classes=[AllowAny];authentication_classes=[]
     def post(self,request):
+        if not feature_enabled("registration_enabled", True):
+            return Response({"detail": "New account registration is temporarily disabled."}, status=503)
         username=str(request.data.get("username","")).strip()
         email=str(request.data.get("email","")).strip().lower()
         password=request.data.get("password","")

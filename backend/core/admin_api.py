@@ -105,6 +105,21 @@ class AdminCollectionAPIView(APIView):
             c.update_one({"_id": "platform"}, {"$set": {**changes, "updated_at": datetime.now(timezone.utc)}}, upsert=True)
             _audit(request.user, "settings.updated", "system_settings", "platform", changes)
             return Response(_clean(c.find_one({"_id": "platform"})))
+        if section == "subscriptions" and pk and ObjectId.is_valid(pk):
+            target_id = ObjectId(pk)
+            target = collections()["subscriptions"].find_one({"_id": target_id})
+            if not target:
+                return Response({"detail": "Subscription not found."}, status=404)
+            plan = request.data.get("plan")
+            if plan not in {"free", "premium"}:
+                return Response({"plan": ["Choose free or premium."]}, status=400)
+            now = datetime.now(timezone.utc)
+            changes = {"plan": plan, "updated_at": now}
+            if plan == "free":
+                changes["current_period_end"] = now
+            collections()["subscriptions"].update_one({"_id": target_id}, {"$set": changes})
+            _audit(request.user, "subscription.updated", "subscriptions", target_id, changes)
+            return Response(_clean(collections()["subscriptions"].find_one({"_id": target_id})))
         if section != "users" or not pk or not ObjectId.is_valid(pk):
             return Response({"detail": "Unsupported administration action."}, status=400)
         target_id = ObjectId(pk)

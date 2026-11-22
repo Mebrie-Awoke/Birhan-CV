@@ -46,7 +46,7 @@ export default function AdminDashboard() {
     catch (e) { setError(e.response?.data?.detail || 'Could not update platform settings.') }
   }
 
-  async function toggleAdmin(user) {
+  async function toggleSubscription(subscription) {\n    try { await adminApi.updateSubscription(subscription.id, { plan: subscription.plan === "premium" ? "free" : "premium" }); await load() }\n    catch (e) { setError(e.response?.data?.detail || "Could not update subscription.") }\n  }\n\n  async function toggleAdmin(user) {
     try {
       await adminApi.updateUser(user.id, { is_staff: !user.is_staff })
       await load()
@@ -78,12 +78,12 @@ export default function AdminDashboard() {
         {sections.map(([key, label]) => <button key={key} className={section === key ? 'selected' : ''} onClick={() => { setSection(key); setSearch('') }}>{label}</button>)}
       </nav>
       {section === 'settings' ? <div className="admin-settings">{[['registration_enabled','New registrations','Allow visitors to create accounts.'],['ai_enabled','AI features','Allow resume analysis and cover-letter generation.']].map(([key,label,help]) => <div className="admin-setting" key={key}><div><strong>{label}</strong><small>{help}</small></div><button className={(data.results[0]?.[key] ?? true) ? 'enabled' : ''} onClick={() => updateSetting(key, !(data.results[0]?.[key] ?? true))}>{(data.results[0]?.[key] ?? true) ? 'Enabled' : 'Disabled'}</button></div>)}</div> : busy ? <div className="admin-empty">Loading records…</div> : rows.length === 0 ? <div className="admin-empty"><Activity size={22}/><strong>No records found</strong><span>There are no matching records in this section.</span></div> :
-        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Record</th><th>Details</th><th>Status</th>{section === 'users' && <th>Actions</th>}</tr></thead><tbody>
+        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Record</th><th>Details</th><th>Status</th>{(section === 'users' || section === 'subscriptions') && <th>Actions</th>}</tr></thead><tbody>
           {rows.map(item => <tr key={item.id || item.tx_ref}>
             <td><strong>{item.username || item.full_name || item.title || item.tx_ref || item.action || item.id}</strong><small>{item.email || item.target_type || item.plan || item.currency || ''}</small></td>
             <td>{item.created_at ? new Date(item.created_at).toLocaleString() : item.updated_at ? new Date(item.updated_at).toLocaleString() : item.overall_score != null ? `Score: ${item.overall_score}` : item.amount ? `${item.amount} ${item.currency || ''}` : '—'}</td>
             <td><span className={`admin-status ${item.is_active === false || item.status === 'failed' ? 'inactive' : 'active'}`}>{item.is_active === false ? 'Disabled' : item.status || (item.is_staff ? 'Administrator' : item.plan || 'Active')}</span></td>
-            {section === 'users' && <td><div className="admin-actions"><button onClick={() => toggleUser(item)}>{item.is_active ? 'Disable' : 'Enable'}</button>{isSuperuser && <button onClick={() => toggleAdmin(item)}>{item.is_staff ? 'Remove admin' : 'Make admin'}</button>}</div></td>}
+            {section === 'users' && <td><div className="admin-actions"><button onClick={() => toggleUser(item)}>{item.is_active ? 'Disable' : 'Enable'}</button>{isSuperuser && <button onClick={() => toggleAdmin(item)}>{item.is_staff ? 'Remove admin' : 'Make admin'}</button>}</div></td>}{section === 'subscriptions' && <td><div className="admin-actions"><button onClick={() => toggleSubscription(item)}>{item.plan === 'premium' ? 'Set free' : 'Grant premium'}</button></div></td>}
           </tr>)}
         </tbody></table></div>}
     </section>

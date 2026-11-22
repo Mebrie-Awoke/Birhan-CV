@@ -4,7 +4,7 @@ from rest_framework import serializers,status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from core.mongo import collections
+from core.mongo import collections, feature_enabled
 from analyzer.throttles import SubscriptionAwareAIThrottle
 from analyzer.serializers import ResumeAnalysisRequestSerializer,ResumeAnalysisResponseSerializer
 from analyzer.history_serializers import CoverLetterRequestSerializer
@@ -13,6 +13,7 @@ from analyzer.services import AnalyzerConfigurationError,AnalyzerProviderError,A
 class ResumeAnalysisView(APIView):
     permission_classes=[IsAuthenticated];throttle_classes=[SubscriptionAwareAIThrottle]
     def post(self,request):
+        if not feature_enabled("ai_enabled", True): return Response({"detail":"AI features are temporarily disabled."}, status=503)
         s=ResumeAnalysisRequestSerializer(data=request.data);s.is_valid(raise_exception=True);v=s.validated_data
         try:
             resume_text=extract_resume_text(v["resume_file"]) if v.get("resume_file") else v["resume_text"]
@@ -52,6 +53,7 @@ class ResumeAnalysisHistoryDetailView(APIView):
 class CoverLetterGenerateView(APIView):
     permission_classes=[IsAuthenticated];throttle_classes=[SubscriptionAwareAIThrottle]
     def post(self,request):
+        if not feature_enabled("ai_enabled", True): return Response({"detail":"AI features are temporarily disabled."}, status=503)
         s=CoverLetterRequestSerializer(data=request.data);s.is_valid(raise_exception=True);v=s.validated_data
         try:content=generate_cover_letter(resume_text=v["resume_text"],job_description=v["job_description"],tone=v["tone"])
         except AnalyzerConfigurationError as e:return Response({"detail":str(e)},status=503)

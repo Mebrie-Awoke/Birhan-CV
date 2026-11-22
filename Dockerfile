@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
 # CI builds the same complete frontend/backend image used by Render.
+# Keep the image build in sync with every production UI change.
 FROM node:20-alpine AS frontend-build
 WORKDIR /app/frontend
 COPY frontend/package*.json ./

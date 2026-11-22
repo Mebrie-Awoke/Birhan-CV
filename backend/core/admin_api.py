@@ -1,0 +1,139 @@
+"""Privileged administration API for the Prospira control plane."""
+from datetime import datetime, timezone
+from bson import ObjectId
+from rest_framework.permissions import IsAdminUser
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from core.mongo import collections
+
+
+def _clean(doc):
+    if not doc:
+        return None
+    result = {}
+    for key, value in doc.items():
+        if key in {"password", "profile_photo_data"}:
+            continue
+        if key == "_id":
+            result["id"] = str(value)
+        elif isinstance(value, ObjectId):
+            result[key] = str(value)
+        elif isinstance(value, datetime):
+            result[key] = value.isoformat()
+        elif isinstance(value, bytes):
+            continue
+        else:
+            result[key] = value
+    return result
+
+
+def _audit(actor, action, target_type, target_id, metadata=None):
+    collections()["audit_logs"].insert_one({
+        "actor_id": actor.id,
+        "actor_username": actor.username,
+        "action": action,
+        "target_type": target_type,
+        "target_id": str(target_id),
+        "metadata": metadata or {},
+        "created_at": datetime.now(timezone.utc),
+    })
+
+
+class AdminOverviewAPIView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        c = collections()
+        return Response({
+            "users": c["users"].count_documents({}),
+            "active_users": c["users"].count_documents({"is_active": True}),
+            "administrators": c["users"].count_documents({"is_staff": True}),
+            "resumes": c["resumes"].count_documents({}),
+            "analyses": c["analyses"].count_documents({}),
+            "cover_letters": c["cover_letters"].count_documents({}),
+            "subscriptions": c["subscriptions"].count_documents({}),
+            "premium_subscriptions": c["subscriptions"].count_documents({"plan": "premium"}),
+            "payments": c["payments"].count_documents({}),
+            "successful_payments": c["payments"].count_documents({"status": "success"}),
+        })
+
+
+class AdminCollectionAPIView(APIView):
+    """List and safely manage records in a named, allow-listed collection."""
+    permission_classes = [IsAdminUser]
+    COLLECTIONS = {
+        "users": "users",
+        "resumes": "resumes",
+        "analyses": "analyses",
+        "cover-letters": "cover_letters",
+        "subscriptions": "subscriptions",
+        "payments": "payments",
+        "audit-logs": "audit_logs",
+    }
+
+    def get(self, request, section):
+        name = self.COLLECTIONS.get(section)
+        if not name:
+            return Response({"detail": "Unknown administration section."}, status=404)
+        try:
+            limit = min(max(int(request.query_params.get("limit", 50)), 1), 100)
+            skip = max(int(request.query_params.get("offset", 0)), 0)
+        except ValueError:
+            return Response({"detail": "Invalid pagination."}, status=400)
+        query = {}
+        if section == "users":
+            query = {}
+        docs = collections()[name].find(query).sort("_id", -1).skip(skip).limit(limit)
+        return Response({
+            "count": collections()[name].count_documents(query),
+            "results": [_clean(doc) for doc in docs],
+            "limit": limit,
+            "offset": skip,
+        })
+
+    def patch(self, request, section, pk=None):
+        if section == "settings":
+            allowed = {"maintenance_mode", "registration_enabled", "ai_enabled"}
+            changes = {key: bool(value) for key, value in request.data.items() if key in allowed}
+            if not changes:
+                return Response({"detail": "No supported settings supplied."}, status=400)
+            c = collections()["system_settings"]
+            c.update_one({"_id": "platform"}, {"$set": {**changes, "updated_at": datetime.now(timezone.utc)}}, upsert=True)
+            _audit(request.user, "settings.updated", "system_settings", "platform", changes)
+            return Response(_clean(c.find_one({"_id": "platform"})))
+        if section != "users" or not pk or not ObjectId.is_valid(pk):
+            return Response({"detail": "Unsupported administration action."}, status=400)
+        target_id = ObjectId(pk)
+        target = collections()["users"].find_one({"_id": target_id})
+        if not target:
+            return Response({"detail": "User not found."}, status=404)
+        changes = {}
+        if "is_active" in request.data:
+            changes["is_active"] = bool(request.data["is_active"])
+        if "is_staff" in request.data:
+            changes["is_staff"] = bool(request.data["is_staff"])
+        if "is_superuser" in request.data:
+            # Superuser elevation is deliberately not exposed through this endpoint.
+            return Response({"detail": "Superuser privileges require the secure CLI command."}, status=403)
+        if target_id == ObjectId(request.user.id) and changes.get("is_staff") is False:
+            return Response({"detail": "You cannot remove your own administrator access."}, status=400)
+        if not changes:
+            return Response({"detail": "No supported user fields supplied."}, status=400)
+        if changes.get("is_active") is False or changes.get("is_staff") is False:
+            changes["token_version"] = int(target.get("token_version", 0)) + 1
+        changes["updated_at"] = datetime.now(timezone.utc)
+        collections()["users"].update_one({"_id": target_id}, {"$set": changes})
+        _audit(request.user, "user.updated", "users", target_id, changes)
+        return Response(_clean(collections()["users"].find_one({"_id": target_id})))
+
+    def delete(self, request, section, pk=None):
+        if not pk or not ObjectId.is_valid(pk):
+            return Response({"detail": "A valid record ID is required."}, status=400)
+        if section not in {"resumes", "analyses", "cover-letters"}:
+            return Response({"detail": "This record type cannot be deleted here."}, status=403)
+        name = self.COLLECTIONS[section]
+        result = collections()[name].delete_one({"_id": ObjectId(pk)})
+        if not result.deleted_count:
+            return Response({"detail": "Record not found."}, status=404)
+        _audit(request.user, f"{section}.deleted", section, pk)
+        return Response(status=204)

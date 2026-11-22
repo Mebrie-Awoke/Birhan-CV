@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { FileText, House, Menu, Plus, Settings, UserRound, X, LogOut, ChevronDown, Sparkles, ScanSearch, History, Mail, Target, CreditCard } from 'lucide-react'
+import { FileText, House, Menu, Plus, Settings, UserRound, X, LogOut, ChevronDown, Sparkles, ScanSearch, History, Mail, Target, CreditCard, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../../auth/AuthContext'
 
 const navigation = [
@@ -19,7 +19,7 @@ const navigation = [
 export default function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const { username, logout } = useAuth()
+  const { username, logout, isStaff } = useAuth()
   const navigate = useNavigate()
   const initials = username?.slice(0, 2).toUpperCase() || 'PR'
 
@@ -39,7 +39,7 @@ export default function AppShell() {
         </NavLink>
 
         <nav className="side-nav" aria-label="Main navigation">
-          {navigation.map(({ label, to, icon: Icon, end }) => (
+          {[...navigation, ...(isStaff ? [{ label: 'Administration', to: '/admin', icon: ShieldCheck }] : [])].map(({ label, to, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={({ isActive }) => `side-link ${isActive ? 'active' : ''}`} onClick={() => setMobileOpen(false)}>
               <Icon size={18} strokeWidth={2} /><span>{label}</span>
               {label === 'My Resumes' && <span className="nav-dot" />}

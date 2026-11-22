@@ -69,6 +69,7 @@ class AdminCollectionAPIView(APIView):
         "subscriptions": "subscriptions",
         "payments": "payments",
         "audit-logs": "audit_logs",
+        "settings": "system_settings",
     }
 
     def get(self, request, section):
@@ -83,6 +84,9 @@ class AdminCollectionAPIView(APIView):
         query = {}
         if section == "users":
             query = {}
+        if section == "settings":
+            doc = collections()[name].find_one({"_id": "platform"})
+            return Response({"count": 1 if doc else 0, "results": [_clean(doc)] if doc else [], "limit": limit, "offset": skip})
         docs = collections()[name].find(query).sort("_id", -1).skip(skip).limit(limit)
         return Response({
             "count": collections()[name].count_documents(query),
@@ -111,10 +115,14 @@ class AdminCollectionAPIView(APIView):
         if "is_active" in request.data:
             changes["is_active"] = bool(request.data["is_active"])
         if "is_staff" in request.data:
+            if not request.user.is_superuser:
+                return Response({"detail": "Only a superuser can grant or revoke administrator access."}, status=403)
             changes["is_staff"] = bool(request.data["is_staff"])
         if "is_superuser" in request.data:
             # Superuser elevation is deliberately not exposed through this endpoint.
             return Response({"detail": "Superuser privileges require the secure CLI command."}, status=403)
+        if target.get("is_superuser") and not request.user.is_superuser:
+            return Response({"detail": "Only a superuser can modify another superuser."}, status=403)
         if target_id == ObjectId(request.user.id) and changes.get("is_staff") is False:
             return Response({"detail": "You cannot remove your own administrator access."}, status=400)
         if not changes:

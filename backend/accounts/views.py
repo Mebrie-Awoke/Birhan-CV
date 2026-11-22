@@ -1,29 +1,30 @@
-from rest_framework import generics, status
+from bson import ObjectId
+from datetime import datetime,timezone
+from django.contrib.auth.hashers import make_password
+from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
-
-from .serializers import PasswordChangeSerializer, UserProfileSerializer
-
-
-class UserProfileAPIView(generics.RetrieveUpdateAPIView):
-    serializer_class = UserProfileSerializer
-    permission_classes = [IsAuthenticated]
-    http_method_names = ["get", "patch", "head", "options"]
-
-    def get_object(self):
-        return self.request.user
-
-
+from core.mongo import collections
+from .serializers import UserProfileSerializer,PasswordChangeSerializer
+class UserProfileAPIView(APIView):
+    permission_classes=[IsAuthenticated]
+    def get(self,request):
+        u=request.user
+        return Response({"username":u.username,"email":u.email,"first_name":u.first_name,"last_name":u.last_name})
+    def patch(self,request):
+        s=UserProfileSerializer(data=request.data,partial=True);s.is_valid(raise_exception=True);update=dict(s.validated_data)
+        if "email" in update:
+            update["email"]=update["email"].strip().lower();update["email_normalized"]=update["email"]
+            if collections()["users"].find_one({"email_normalized":update["email"],"_id":{"$ne":ObjectId(request.user.id)}}):return Response({"email":["This email is already in use."]},status=400)
+        collections()["users"].update_one({"_id":ObjectId(request.user.id)},{"$set":update})
+        doc=collections()["users"].find_one({"_id":ObjectId(request.user.id)})
+        return Response({"username":doc["username"],"email":doc["email"],"first_name":doc.get("first_name",""),"last_name":doc.get("last_name","")})
 class PasswordChangeAPIView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def post(self, request):
-        serializer = PasswordChangeSerializer(data=request.data, context={"request": request})
-        serializer.is_valid(raise_exception=True)
-        request.user.set_password(serializer.validated_data["new_password"])
-        request.user.save(update_fields=["password"])
-        return Response(
-            {"detail": "Your password has been updated."},
-            status=status.HTTP_200_OK,
-        )
+    permission_classes=[IsAuthenticated]
+    def post(self,request):
+        s=PasswordChangeSerializer(data=request.data);s.is_valid(raise_exception=True)
+        if not request.user.check_password(s.validated_data["current_password"]):return Response({"current_password":["Your current password is incorrect."]},status=400)
+        new=s.validated_data["new_password"]
+        if len(new)<8 or new.lower() in {"password123","12345678","qwerty123"}:return Response({"new_password":["Choose a stronger password."]},status=400)
+        collections()["users"].update_one({"_id":ObjectId(request.user.id)},{"$set":{"password":make_password(new),"password_changed_at":datetime.now(timezone.utc)},"$inc":{"token_version":1}})
+        return Response({"detail":"Your password has been updated. Please sign in again on your other devices."})

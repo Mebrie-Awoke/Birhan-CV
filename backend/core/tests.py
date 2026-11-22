@@ -1,0 +1,53 @@
+import mongomock
+from rest_framework.test import APITestCase
+from unittest.mock import patch
+
+class MongoBackendAPITests(APITestCase):
+    def setUp(self):
+        self.mongo= mongomock.MongoClient(tz_aware=True)
+        self.client_patch=patch("core.mongo.get_client",return_value=self.mongo)
+        self.client_patch.start()
+        self.addCleanup(self.client_patch.stop)
+        from core.mongo import ensure_indexes
+        ensure_indexes()
+
+    def register_and_login(self,username="tester",email="tester@example.com"):
+        registered=self.client.post("/api/register/",{"username":username,"email":email,"password":"Strong-Passphrase-2026!"},format="json")
+        self.assertEqual(registered.status_code,201,registered.data)
+        login=self.client.post("/api/token/",{"username":username,"password":"Strong-Passphrase-2026!"},format="json")
+        self.assertEqual(login.status_code,200,login.data)
+        self.client.credentials(HTTP_AUTHORIZATION="Bearer "+login.data["access"])
+        return login.data
+
+    def test_register_login_and_authenticated_resume_crud(self):
+        self.register_and_login()
+        created=self.client.post("/api/resumes/",{"full_name":"Test User","email":"tester@example.com","skills_list":["Python","Django"]},format="json")
+        self.assertEqual(created.status_code,201,created.data)
+        self.assertEqual(created.data["skills_list"],["Python","Django"])
+        resume_id=created.data["id"]
+        self.assertEqual(self.client.get("/api/resumes/").status_code,200)
+        updated=self.client.patch(f"/api/resumes/{resume_id}/",{"full_name":"Updated User"},format="json")
+        self.assertEqual(updated.status_code,200)
+        self.assertEqual(updated.data["full_name"],"Updated User")
+        self.assertEqual(self.client.delete(f"/api/resumes/{resume_id}/").status_code,204)
+
+    def test_email_and_username_uniqueness(self):
+        self.register_and_login()
+        response=self.client.post("/api/register/",{"username":"tester","email":"other@example.com","password":"Strong-Passphrase-2026!"},format="json")
+        self.assertEqual(response.status_code,409)
+
+    def test_profile_update_and_password_change(self):
+        self.register_and_login()
+        profile=self.client.patch("/api/account/profile/",{"first_name":"Mebrie"},format="json")
+        self.assertEqual(profile.status_code,200)
+        changed=self.client.post("/api/account/password/",{"current_password":"Strong-Passphrase-2026!","new_password":"Another-Strong-Passphrase-2026!"},format="json")
+        self.assertEqual(changed.status_code,200)
+        login=self.client.post("/api/token/",{"username":"tester","password":"Another-Strong-Passphrase-2026!"},format="json")
+        self.assertEqual(login.status_code,200)
+
+    def test_resume_data_is_scoped_to_owner(self):
+        self.register_and_login("owner","owner@example.com")
+        self.client.post("/api/resumes/",{"full_name":"Owner","email":"owner@example.com"},format="json")
+        self.client.credentials()
+        self.register_and_login("other","other@example.com")
+        self.assertEqual(self.client.get("/api/resumes/").data,[])

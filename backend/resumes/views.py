@@ -1,116 +1,111 @@
-
+from datetime import datetime,timezone
+from io import BytesIO
 import hashlib
-import mimetypes
-
+from types import SimpleNamespace
+from bson import ObjectId
 from django.core import signing
-from django.core.files.storage import default_storage
-from django.http import FileResponse, HttpResponse
-from django.shortcuts import get_object_or_404
-from django.core.signing import BadSignature, SignatureExpired
-from rest_framework import generics, serializers, status
-from rest_framework.parsers import FormParser, MultiPartParser
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from django.http import HttpResponse
+from rest_framework import serializers
+from rest_framework.parsers import FormParser,MultiPartParser
+from rest_framework.permissions import AllowAny,IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from core.mongo import collections
+from .serializers import ResumeSerializer
 
-from .models import Resume
-from .serializers import RegistrationSerializer, ResumeSerializer
+def _oid(value):
+    return ObjectId(value) if ObjectId.is_valid(str(value)) else None
 
+def _output(doc,request=None):
+    data={k:v for k,v in doc.items() if k not in ("_id","user_id","profile_photo_data","profile_photo_content_type","profile_photo_name")}
+    data["id"]=str(doc["_id"])
+    if doc.get("profile_photo_data"):
+        token=signing.dumps({"resume_id":data["id"],"photo_hash":hashlib.sha256(doc.get("profile_photo_name","").encode()).hexdigest()},salt="prospira.resume-photo")
+        url="/api/resume-photo/"+token+"/";data["profile_photo_url"]=request.build_absolute_uri(url) if request else url
+    else:data["profile_photo_url"]=""
+    return data
 
-class RegistrationAPIView(generics.CreateAPIView):
-    serializer_class = RegistrationSerializer
-    permission_classes = [AllowAny]
+class ResumeListCreateAPIView(APIView):
+    permission_classes=[IsAuthenticated]
+    def get(self,request):
+        docs=collections()["resumes"].find({"user_id":request.user.id}).sort("updated_at",-1).limit(100)
+        return Response([_output(d,request) for d in docs])
+    def post(self,request):
+        s=ResumeSerializer(data=request.data);s.is_valid(raise_exception=True)
+        now=datetime.now(timezone.utc)
+        defaults={"template_identifier":"classic","phone":"","location":"","professional_title":"","links":[],"professional_summary":"","education":"","experience":"","skills":"","education_entries":[],"experience_entries":[],"skills_list":[],"projects":[],"certifications":[],"languages":[]}
+        defaults.update(s.validated_data)
+        defaults["resume_title"]=defaults.get("resume_title") or f'{defaults["full_name"]} Resume'
+        defaults.update({"user_id":request.user.id,"created_at":now,"updated_at":now})
+        r=collections()["resumes"].insert_one(defaults);defaults["_id"]=r.inserted_id
+        return Response(_output(defaults,request),status=201)
 
-
-class ResumeListCreateAPIView(generics.ListCreateAPIView):
-    serializer_class = ResumeSerializer
-    permission_classes = [IsAuthenticated]
-
-    def get_queryset(self):
-        return Resume.objects.filter(user=self.request.user)
-
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
-
-
-class ResumeDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
-    serializer_class = ResumeSerializer
-    permission_classes = [IsAuthenticated]
-
-    def get_queryset(self):
-        return Resume.objects.filter(user=self.request.user)
-
+class ResumeDetailAPIView(APIView):
+    permission_classes=[IsAuthenticated]
+    def _get(self,request,pk):
+        oid=_oid(pk)
+        return collections()["resumes"].find_one({"_id":oid,"user_id":request.user.id}) if oid else None
+    def get(self,request,pk):
+        d=self._get(request,pk);return Response(_output(d,request)) if d else Response({"detail":"Not found."},status=404)
+    def patch(self,request,pk):
+        d=self._get(request,pk)
+        if not d:return Response({"detail":"Not found."},status=404)
+        s=ResumeSerializer(data=request.data,partial=True);s.is_valid(raise_exception=True)
+        update=dict(s.validated_data);update["updated_at"]=datetime.now(timezone.utc)
+        collections()["resumes"].update_one({"_id":d["_id"],"user_id":request.user.id},{"$set":update})
+        return Response(_output(collections()["resumes"].find_one({"_id":d["_id"]}),request))
+    def put(self,request,pk):return self.patch(request,pk)
+    def delete(self,request,pk):
+        d=self._get(request,pk)
+        if not d:return Response({"detail":"Not found."},status=404)
+        collections()["resumes"].delete_one({"_id":d["_id"]});return Response(status=204)
 
 class ResumePhotoSerializer(serializers.Serializer):
-    photo = serializers.ImageField()
-
-    def validate_photo(self, photo):
-        if photo.size > 5 * 1024 * 1024:
-            raise serializers.ValidationError("Profile photos must be 5 MB or smaller.")
+    photo=serializers.ImageField()
+    def validate_photo(self,photo):
+        if photo.size>5*1024*1024:raise serializers.ValidationError("Profile photos must be 5 MB or smaller.")
         return photo
 
-
 class ResumePhotoAPIView(APIView):
-    permission_classes = [IsAuthenticated]
-    parser_classes = [MultiPartParser, FormParser]
-
-    def post(self, request, pk):
-        resume = get_object_or_404(Resume.objects.filter(user=request.user), pk=pk)
-        serializer = ResumePhotoSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        previous_photo = resume.profile_photo.name
-        resume.profile_photo = serializer.validated_data["photo"]
-        resume.save(update_fields=("profile_photo", "updated_at"))
-        if previous_photo:
-            default_storage.delete(previous_photo)
-        return Response(ResumeSerializer(resume, context={"request": request}).data)
-
-    def delete(self, request, pk):
-        resume = get_object_or_404(Resume.objects.filter(user=request.user), pk=pk)
-        if resume.profile_photo:
-            resume.profile_photo.delete(save=False)
-            resume.save(update_fields=("profile_photo", "updated_at"))
-        return Response(ResumeSerializer(resume, context={"request": request}).data)
-
+    permission_classes=[IsAuthenticated];parser_classes=[MultiPartParser,FormParser]
+    def post(self,request,pk):
+        oid=_oid(pk);d=collections()["resumes"].find_one({"_id":oid,"user_id":request.user.id}) if oid else None
+        if not d:return Response({"detail":"Not found."},status=404)
+        s=ResumePhotoSerializer(data=request.data);s.is_valid(raise_exception=True);f=s.validated_data["photo"]
+        collections()["resumes"].update_one({"_id":oid},{"$set":{"profile_photo_data":f.read(),"profile_photo_content_type":f.content_type,"profile_photo_name":f.name,"updated_at":datetime.now(timezone.utc)}})
+        return Response(_output(collections()["resumes"].find_one({"_id":oid}),request))
+    def delete(self,request,pk):
+        oid=_oid(pk);d=collections()["resumes"].find_one({"_id":oid,"user_id":request.user.id}) if oid else None
+        if not d:return Response({"detail":"Not found."},status=404)
+        collections()["resumes"].update_one({"_id":oid},{"$unset":{"profile_photo_data":"","profile_photo_content_type":"","profile_photo_name":""},"$set":{"updated_at":datetime.now(timezone.utc)}})
+        return Response(_output(collections()["resumes"].find_one({"_id":oid}),request))
 
 class ResumePDFAPIView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def get(self, request, pk):
-        resume = get_object_or_404(Resume.objects.filter(user=request.user), pk=pk)
+    permission_classes=[IsAuthenticated]
+    def get(self,request,pk):
+        oid=_oid(pk);doc=collections()["resumes"].find_one({"_id":oid,"user_id":request.user.id}) if oid else None
+        if not doc:return Response({"detail":"Not found."},status=404)
+        class Photo:
+            name=doc.get("profile_photo_name","")
+            def open(self,mode="rb"):self.stream=BytesIO(doc.get("profile_photo_data",b""))
+            def read(self):return self.stream.read()
+            def close(self):self.stream.close()
+        values={k:v for k,v in doc.items() if k not in ("_id","user_id","profile_photo_data","profile_photo_content_type","profile_photo_name")}
+        values["profile_photo"]=Photo() if doc.get("profile_photo_data") else None
+        resume=SimpleNamespace(**values)
         from .pdf import build_resume_pdf
-
-        pdf_content, filename = build_resume_pdf(resume)
-        response = HttpResponse(pdf_content, content_type="application/pdf")
-        response["Content-Disposition"] = f'attachment; filename="{filename}"'
-        response["Content-Length"] = str(len(pdf_content))
-        response["Cache-Control"] = "private, no-store"
+        content,filename=build_resume_pdf(resume)
+        response=HttpResponse(content,content_type="application/pdf")
+        response["Content-Disposition"]=f'attachment; filename="{filename}"';response["Cache-Control"]="private, no-store"
         return response
 
-
-
 class ResumePhotoFileAPIView(APIView):
-    permission_classes = [AllowAny]
-    authentication_classes = []
-
-    def get(self, request, token):
-        try:
-            payload = signing.loads(
-                token,
-                salt="prospira.resume-photo",
-                max_age=300,
-            )
-        except (BadSignature, SignatureExpired):
-            return Response({"detail": "This photo link has expired."}, status=status.HTTP_404_NOT_FOUND)
-
-        resume = get_object_or_404(Resume, pk=payload.get("resume_id"))
-        photo_name = resume.profile_photo.name
-        expected_hash = hashlib.sha256(photo_name.encode()).hexdigest() if photo_name else ""
-        if not photo_name or payload.get("photo_hash") != expected_hash or not default_storage.exists(photo_name):
-            return Response({"detail": "This photo link has expired."}, status=status.HTTP_404_NOT_FOUND)
-        photo = default_storage.open(photo_name, "rb")
-        content_type = mimetypes.guess_type(resume.profile_photo.name)[0] or "application/octet-stream"
-        response = FileResponse(photo, content_type=content_type)
-        response["Cache-Control"] = "private, max-age=300"
-        response["X-Content-Type-Options"] = "nosniff"
+    permission_classes=[AllowAny];authentication_classes=[]
+    def get(self,request,token):
+        try:payload=signing.loads(token,salt="prospira.resume-photo",max_age=300)
+        except signing.BadSignature:return Response({"detail":"Photo link expired."},status=404)
+        oid=_oid(payload.get("resume_id"));doc=collections()["resumes"].find_one({"_id":oid}) if oid else None
+        if not doc or not doc.get("profile_photo_data") or payload.get("photo_hash")!=hashlib.sha256(doc.get("profile_photo_name","").encode()).hexdigest():return Response({"detail":"Photo link expired."},status=404)
+        response=HttpResponse(doc["profile_photo_data"],content_type=doc.get("profile_photo_content_type") or "application/octet-stream")
+        response["Cache-Control"]="private, max-age=300";response["X-Content-Type-Options"]="nosniff"
         return response

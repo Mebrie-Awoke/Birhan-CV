@@ -14,10 +14,12 @@ services:
         generateValue: true
       - key: DJANGO_ALLOWED_HOSTS
         value: ".onrender.com"
-      - key: DATABASE_URL
-        fromDatabase:
-          name: prospira-db
-          property: connectionString
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DATABASE
+        value: "prospira"
+      - key: MONGODB_MAX_POOL_SIZE
+        value: "50"
       - key: CORS_ALLOWED_ORIGINS
         sync: false
       - key: GROQ_API_KEY
@@ -34,14 +36,3 @@ services:
         sync: false
       - key: FRONTEND_URL
         sync: false
-    disk:
-      name: prospira-media
-      mountPath: /app/backend/media
-      sizeGB: 1
-
-databases:
-  - name: prospira-db
-    databaseName: prospira
-    user: prospira
-    plan: 0.5c-1g
-    region: frankfurt

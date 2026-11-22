@@ -46,7 +46,12 @@ export default function AdminDashboard() {
     catch (e) { setError(e.response?.data?.detail || 'Could not update platform settings.') }
   }
 
-  async function toggleSubscription(subscription) {\n    try { await adminApi.updateSubscription(subscription.id, { plan: subscription.plan === "premium" ? "free" : "premium" }); await load() }\n    catch (e) { setError(e.response?.data?.detail || "Could not update subscription.") }\n  }\n\n  async function toggleAdmin(user) {
+  async function toggleSubscription(subscription) {
+    try { await adminApi.updateSubscription(subscription.id, { plan: subscription.plan === "premium" ? "free" : "premium" }); await load() }
+    catch (e) { setError(e.response?.data?.detail || "Could not update subscription.") }
+  }
+
+  async function toggleAdmin(user) {
     try {
       await adminApi.updateUser(user.id, { is_staff: !user.is_staff })
       await load()

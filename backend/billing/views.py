@@ -1,145 +1,81 @@
 import os
-from datetime import timedelta
-from decimal import Decimal, InvalidOperation
-
-from django.db import transaction as db_transaction
+from datetime import datetime,timedelta,timezone
+from decimal import Decimal,InvalidOperation
+from bson import ObjectId
 from django.shortcuts import redirect
-from django.utils import timezone
-from rest_framework import status
-from rest_framework.permissions import AllowAny, IsAuthenticated
-from rest_framework.response import Response
 from rest_framework.views import APIView
-
-from billing.models import PaymentTransaction, Subscription
+from rest_framework.permissions import AllowAny,IsAuthenticated
+from rest_framework.response import Response
+from core.mongo import collections,get_client
 from billing.serializers import CheckoutRequestSerializer
-from billing.services import (
-    ChapaConfigurationError,
-    ChapaProviderError,
-    initialize_payment,
-    new_transaction_reference,
-    premium_amount,
-    verify_payment,
-)
-
+from billing.services import ChapaConfigurationError,ChapaProviderError,initialize_payment,new_transaction_reference,premium_amount,verify_payment
 
 class SubscriptionStatusView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def get(self, request):
-        subscription, _ = Subscription.objects.get_or_create(user=request.user)
-        active = subscription.is_premium_active()
-        if subscription.plan == Subscription.Plan.PREMIUM and not active:
-            subscription.plan = Subscription.Plan.FREE
-            subscription.save(update_fields=["plan", "updated_at"])
-        try:
-            amount = premium_amount()
-        except ChapaConfigurationError:
-            amount = None
-        return Response({
-            "plan": subscription.plan,
-            "premium_active": active,
-            "current_period_end": subscription.current_period_end,
-            "premium_amount_etb": str(amount) if amount is not None else None,
-            "checkout_available": bool(
-                amount is not None
-                and os.getenv("CHAPA_SECRET_KEY")
-                and os.getenv("SITE_URL")
-                and os.getenv("FRONTEND_URL")
-            ),
-        })
-
+    permission_classes=[IsAuthenticated]
+    def get(self,request):
+        now=datetime.now(timezone.utc);c=collections()["subscriptions"]
+        sub=c.find_one({"user_id":request.user.id})
+        if not sub:
+            sub={"user_id":request.user.id,"plan":"free","current_period_start":None,"current_period_end":None,"updated_at":now}
+            try:c.update_one({"user_id":request.user.id},{"$setOnInsert":sub},upsert=True)
+            except Exception:
+                pass
+            sub=c.find_one({"user_id":request.user.id}) or sub
+        active=sub.get("plan")=="premium" and sub.get("current_period_end") and sub["current_period_end"]>now
+        if sub.get("plan")=="premium" and not active:c.update_one({"user_id":request.user.id},{"$set":{"plan":"free","updated_at":now}})
+        try:amount=premium_amount()
+        except ChapaConfigurationError:amount=None
+        return Response({"plan":"premium" if active else "free","premium_active":bool(active),"current_period_end":sub.get("current_period_end"),"premium_amount_etb":str(amount) if amount else None,"checkout_available":bool(amount and os.getenv("CHAPA_SECRET_KEY") and os.getenv("SITE_URL") and os.getenv("FRONTEND_URL"))})
 
 class PremiumCheckoutView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def post(self, request):
-        serializer = CheckoutRequestSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+    permission_classes=[IsAuthenticated]
+    def post(self,request):
+        s=CheckoutRequestSerializer(data=request.data);s.is_valid(raise_exception=True);v=s.validated_data
+        tx=None
         try:
-            amount = premium_amount()
-            if amount is None:
-                raise ChapaConfigurationError("The Premium subscription price has not been configured.")
-            tx_ref = new_transaction_reference()
-            if not all(os.getenv(key) for key in ("CHAPA_SECRET_KEY", "SITE_URL", "FRONTEND_URL")):
-                raise ChapaConfigurationError("Chapa payment settings are incomplete.")
-            transaction = PaymentTransaction.objects.create(
-                user=request.user,
-                tx_ref=tx_ref,
-                amount=amount,
-            )
-            checkout_url = initialize_payment(
-                user=request.user,
-                first_name=serializer.validated_data["first_name"],
-                last_name=serializer.validated_data["last_name"],
-                email=serializer.validated_data["email"],
-                amount=amount,
-                tx_ref=tx_ref,
-            )
-        except ChapaConfigurationError as error:
-            if "transaction" in locals():
-                transaction.status = PaymentTransaction.Status.FAILED
-                transaction.save(update_fields=["status"])
-            return Response({"detail": str(error)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
-        except ChapaProviderError as error:
-            if "transaction" in locals():
-                transaction.status = PaymentTransaction.Status.FAILED
-                transaction.save(update_fields=["status"])
-            return Response({"detail": str(error)}, status=status.HTTP_502_BAD_GATEWAY)
-
-        return Response({"checkout_url": checkout_url}, status=status.HTTP_201_CREATED)
-
+            amount=premium_amount()
+            if not amount:raise ChapaConfigurationError("Premium price is not configured.")
+            if not all(os.getenv(k) for k in ("CHAPA_SECRET_KEY","SITE_URL","FRONTEND_URL")):raise ChapaConfigurationError("Chapa settings are incomplete.")
+            tx=new_transaction_reference();now=datetime.now(timezone.utc)
+            doc={"user_id":request.user.id,"tx_ref":tx,"amount":str(amount),"currency":"ETB","status":"pending","provider_reference":"","created_at":now,"verified_at":None}
+            collections()["payments"].insert_one(doc)
+            url=initialize_payment(user=request.user,first_name=v["first_name"],last_name=v["last_name"],email=v["email"],amount=amount,tx_ref=tx)
+            return Response({"checkout_url":url},status=201)
+        except ChapaConfigurationError as e:
+            if tx:collections()["payments"].update_one({"tx_ref":tx,"status":"pending"},{"$set":{"status":"failed"}})
+            return Response({"detail":str(e)},status=503)
+        except ChapaProviderError as e:
+            if tx:collections()["payments"].update_one({"tx_ref":tx,"status":"pending"},{"$set":{"status":"failed"}})
+            return Response({"detail":str(e)},status=502)
 
 class ChapaCallbackView(APIView):
-    permission_classes = [AllowAny]
-    authentication_classes = []
-
-    def get(self, request):
-        tx_ref = request.query_params.get("trx_ref") or request.query_params.get("tx_ref")
-        frontend_url = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
-        if not tx_ref:
-            return redirect(f"{frontend_url}/billing?payment=failed")
-
+    permission_classes=[AllowAny];authentication_classes=[]
+    def get(self,request):
+        tx=request.query_params.get("trx_ref") or request.query_params.get("tx_ref")
+        front=os.getenv("FRONTEND_URL","http://localhost:5173").rstrip("/")
+        if not tx:return redirect(front+"/billing?payment=failed")
+        c=collections();payment=c["payments"].find_one({"tx_ref":tx})
+        if not payment:return redirect(front+"/billing?payment=failed")
+        if payment["status"]=="success":return redirect(front+"/billing?payment=success")
         try:
-            transaction = PaymentTransaction.objects.get(tx_ref=tx_ref)
-        except PaymentTransaction.DoesNotExist:
-            return redirect(f"{frontend_url}/billing?payment=failed")
-
-        if transaction.status == PaymentTransaction.Status.SUCCESS:
-            return redirect(f"{frontend_url}/billing?payment=success")
-
+            data=verify_payment(tx)
+            paid=Decimal(str(data.get("amount"))).quantize(Decimal("0.01"));expected=Decimal(str(payment["amount"])).quantize(Decimal("0.01"))
+        except (ChapaConfigurationError,ChapaProviderError,InvalidOperation,TypeError,ValueError):return redirect(front+"/billing?payment=pending")
+        valid=str(data.get("status","")).lower()=="success" and str(data.get("tx_ref",""))==tx and str(data.get("currency","")).upper()==payment["currency"] and paid==expected
+        if not valid:
+            c["payments"].update_one({"tx_ref":tx,"status":"pending"},{"$set":{"status":"failed"}})
+            return redirect(front+"/billing?payment=failed")
+        now=datetime.now(timezone.utc)
+        # Atlas supports multi-document transactions; payment state and entitlement
+        # are committed together so a retry cannot grant Premium twice.
         try:
-            data = verify_payment(tx_ref)
-            verified_amount = Decimal(str(data.get("amount"))).quantize(Decimal("0.01"))
-        except (ChapaConfigurationError, ChapaProviderError, InvalidOperation, TypeError, ValueError):
-            return redirect(f"{frontend_url}/billing?payment=pending")
-
-        verified = (
-            str(data.get("status", "")).lower() == "success"
-            and str(data.get("tx_ref", "")) == transaction.tx_ref
-            and str(data.get("currency", "")).upper() == transaction.currency
-            and verified_amount == transaction.amount
-        )
-        if not verified:
-            transaction.status = PaymentTransaction.Status.FAILED
-            transaction.save(update_fields=["status"])
-            return redirect(f"{frontend_url}/billing?payment=failed")
-
-        now = timezone.now()
-        with db_transaction.atomic():
-            locked_transaction = PaymentTransaction.objects.select_for_update().get(pk=transaction.pk)
-            if locked_transaction.status != PaymentTransaction.Status.SUCCESS:
-                locked_transaction.status = PaymentTransaction.Status.SUCCESS
-                locked_transaction.provider_reference = str(data.get("reference", ""))[:120]
-                locked_transaction.verified_at = now
-                locked_transaction.save(update_fields=["status", "provider_reference", "verified_at"])
-
-                subscription, _ = Subscription.objects.get_or_create(user=locked_transaction.user)
-                subscription = Subscription.objects.select_for_update().get(pk=subscription.pk)
-                start = max(now, subscription.current_period_end or now)
-                subscription.plan = Subscription.Plan.PREMIUM
-                subscription.current_period_start = start
-                subscription.current_period_end = start + timedelta(days=30)
-                subscription.save(update_fields=[
-                    "plan", "current_period_start", "current_period_end", "updated_at"
-                ])
-        return redirect(f"{frontend_url}/billing?payment=success")
+            with get_client().start_session() as session:
+                with session.start_transaction():
+                    changed=c["payments"].update_one({"tx_ref":tx,"status":"pending"},{"$set":{"status":"success","provider_reference":str(data.get("reference",""))[:120],"verified_at":now}},session=session)
+                    if changed.modified_count:
+                        sub=c["subscriptions"].find_one({"user_id":payment["user_id"]},session=session)
+                        start=max(now,sub.get("current_period_end") or now) if sub else now
+                        c["subscriptions"].update_one({"user_id":payment["user_id"]},{"$set":{"plan":"premium","current_period_start":start,"current_period_end":start+timedelta(days=30),"updated_at":now}},upsert=True,session=session)
+        except Exception:
+            return redirect(front+"/billing?payment=pending")
+        return redirect(front+"/billing?payment=success")

@@ -1,0 +1,85 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Activity, CreditCard, FileText, RefreshCw, ShieldCheck, Sparkles, Users, UserCheck, Search, AlertCircle } from 'lucide-react'
+import { adminApi } from '../api/admin'
+
+const sections = [
+  ['users', 'Users'], ['resumes', 'Resumes'], ['analyses', 'AI analyses'],
+  ['cover-letters', 'Cover letters'], ['subscriptions', 'Subscriptions'],
+  ['payments', 'Payments'], ['audit-logs', 'Audit log'],
+]
+
+function Metric({ label, value, icon: Icon }) {
+  return <article className="admin-metric"><span><Icon size={18} /></span><small>{label}</small><strong>{value ?? '—'}</strong></article>
+}
+
+export default function AdminDashboard() {
+  const [overview, setOverview] = useState(null)
+  const [section, setSection] = useState('users')
+  const [data, setData] = useState({ results: [], count: 0 })
+  const [search, setSearch] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const load = useCallback(async () => {
+    setBusy(true); setError('')
+    try {
+      const [summary, records] = await Promise.all([adminApi.overview(), adminApi.list(section)])
+      setOverview(summary); setData(records)
+    } catch (e) {
+      setError(e.response?.data?.detail || 'Unable to load administrator data. Check your permissions and API connection.')
+    } finally { setBusy(false) }
+  }, [section])
+
+  useEffect(() => { load() }, [load])
+
+  async function toggleUser(user) {
+    try {
+      await adminApi.updateUser(user.id, { is_active: !user.is_active })
+      await load()
+    } catch (e) { setError(e.response?.data?.detail || 'Could not update this account.') }
+  }
+
+  async function toggleAdmin(user) {
+    try {
+      await adminApi.updateUser(user.id, { is_staff: !user.is_staff })
+      await load()
+    } catch (e) { setError(e.response?.data?.detail || 'Could not update administrator access.') }
+  }
+
+  const rows = data.results.filter(item => {
+    const haystack = [item.username, item.email, item.full_name, item.title, item.tx_ref, item.status, item.action].filter(Boolean).join(' ').toLowerCase()
+    return haystack.includes(search.toLowerCase())
+  })
+
+  return <div className="admin-page">
+    <header className="admin-heading">
+      <div><span className="eyebrow">PLATFORM CONTROL CENTER</span><h1>Administration</h1><p>Manage platform accounts, content, subscriptions and activity.</p></div>
+      <button className="button button-secondary" onClick={load} disabled={busy}><RefreshCw size={15} className={busy ? 'spin' : ''}/> Refresh</button>
+    </header>
+    {error && <div className="admin-error" role="alert"><AlertCircle size={17}/>{error}</div>}
+    <section className="admin-metrics">
+      <Metric label="Total users" value={overview?.users} icon={Users}/>
+      <Metric label="Active users" value={overview?.active_users} icon={UserCheck}/>
+      <Metric label="Resumes" value={overview?.resumes} icon={FileText}/>
+      <Metric label="AI analyses" value={overview?.analyses} icon={Sparkles}/>
+      <Metric label="Premium plans" value={overview?.premium_subscriptions} icon={CreditCard}/>
+      <Metric label="Successful payments" value={overview?.successful_payments} icon={ShieldCheck}/>
+    </section>
+    <section className="admin-panel">
+      <div className="admin-panel-head"><div><h2>Platform records</h2><p>{data.count ?? 0} records in this section</p></div><label className="admin-search"><Search size={16}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search records"/></label></div>
+      <nav className="admin-tabs" aria-label="Administration sections">
+        {sections.map(([key, label]) => <button key={key} className={section === key ? 'selected' : ''} onClick={() => { setSection(key); setSearch('') }}>{label}</button>)}
+      </nav>
+      {busy ? <div className="admin-empty">Loading records…</div> : rows.length === 0 ? <div className="admin-empty"><Activity size={22}/><strong>No records found</strong><span>There are no matching records in this section.</span></div> :
+        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Record</th><th>Details</th><th>Status</th>{section === 'users' && <th>Actions</th>}</tr></thead><tbody>
+          {rows.map(item => <tr key={item.id || item.tx_ref}>
+            <td><strong>{item.username || item.full_name || item.title || item.tx_ref || item.action || item.id}</strong><small>{item.email || item.target_type || item.plan || item.currency || ''}</small></td>
+            <td>{item.created_at ? new Date(item.created_at).toLocaleString() : item.updated_at ? new Date(item.updated_at).toLocaleString() : item.overall_score != null ? `Score: ${item.overall_score}` : item.amount ? `${item.amount} ${item.currency || ''}` : '—'}</td>
+            <td><span className={`admin-status ${item.is_active === false || item.status === 'failed' ? 'inactive' : 'active'}`}>{item.is_active === false ? 'Disabled' : item.status || (item.is_staff ? 'Administrator' : item.plan || 'Active')}</span></td>
+            {section === 'users' && <td><div className="admin-actions"><button onClick={() => toggleUser(item)}>{item.is_active ? 'Disable' : 'Enable'}</button><button onClick={() => toggleAdmin(item)}>{item.is_staff ? 'Remove admin' : 'Make admin'}</button></div></td>}
+          </tr>)}
+        </tbody></table></div>}
+    </section>
+    <p className="admin-footnote"><ShieldCheck size={14}/> Administrative actions are permission-checked and recorded in the audit log. Superuser elevation is restricted to the server-side bootstrap command.</p>
+  </div>
+}

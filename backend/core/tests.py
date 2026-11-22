@@ -59,7 +59,7 @@ class MongoBackendAPITests(APITestCase):
 
     def test_staff_user_can_view_admin_overview_and_audit_log(self):
         self.register_and_login()
-        self.mongo.prospira.users.update_one(
+        self.mongo["prospira_test"].users.update_one(
             {"username_normalized": "tester"}, {"$set": {"is_staff": True}}
         )
         response = self.client.get("/api/admin/overview/")
@@ -75,7 +75,7 @@ class MongoBackendAPITests(APITestCase):
             {"username_normalized": "tester"}, {"$set": {"is_staff": True}}
         )
         response = self.client.patch(
-            "/api/admin/users/" + str(self.mongo.prospira.users.find_one({"username_normalized": "tester"})["_id"]) + "/",
+            "/api/admin/users/" + str(self.mongo["prospira_test"].users.find_one({"username_normalized": "tester"})["_id"]) + "/",
             {"is_staff": True}, format="json"
         )
         self.assertEqual(response.status_code, 403)

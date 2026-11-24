@@ -1,83 +1,122 @@
 import os
-from datetime import datetime,timedelta,timezone
-from decimal import Decimal,InvalidOperation
-from bson import ObjectId
-from django.shortcuts import redirect
-from rest_framework.views import APIView
-from rest_framework.permissions import AllowAny,IsAuthenticated
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from io import BytesIO
+
+from bson import Binary
+from django.http import HttpResponse
+from rest_framework.parsers import FormParser, MultiPartParser
+from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
-from core.mongo import collections,get_client
-from billing.serializers import CheckoutRequestSerializer
-from billing.services import ChapaConfigurationError,ChapaProviderError,initialize_payment,new_transaction_reference,premium_amount,verify_payment
+from rest_framework.views import APIView
+from PIL import Image, UnidentifiedImageError
+
+from core.mongo import collections
 from core.usage import usage_status
 
+
+PRICE = Decimal("500.00")
+MAX_PROOF_BYTES = 4 * 1024 * 1024
+PAYMENT_METHODS = {"telebirr": "Telebirr", "cbe": "CBE"}
+
+
+def _public_payment_accounts():
+    settings = collections()["system_settings"].find_one({"_id": "platform"}) or {}
+    return {
+        "telebirr": {"account_name": settings.get("telebirr_account_name", ""), "account_number": settings.get("telebirr_account_number", "")},
+        "cbe": {"account_name": settings.get("cbe_account_name", ""), "account_number": settings.get("cbe_account_number", ""), "branch": settings.get("cbe_branch", "")},
+    }
+
+
+def _payment_summary(doc):
+    return {
+        "id": str(doc["_id"]), "method": doc.get("method"), "method_label": PAYMENT_METHODS.get(doc.get("method"), doc.get("method", "")),
+        "amount": doc.get("amount", "500.00"), "currency": "ETB", "transaction_reference": doc.get("transaction_reference", ""),
+        "status": doc.get("status", "pending"), "admin_note": doc.get("admin_note", ""),
+        "created_at": doc.get("created_at"), "reviewed_at": doc.get("reviewed_at"),
+        "proof_available": bool(doc.get("proof_data")),
+    }
+
+
 class SubscriptionStatusView(APIView):
-    permission_classes=[IsAuthenticated]
-    def get(self,request):
-        now=datetime.now(timezone.utc);c=collections()["subscriptions"]
-        sub=c.find_one({"user_id":request.user.id})
-        if not sub:
-            sub={"user_id":request.user.id,"plan":"free","current_period_start":None,"current_period_end":None,"updated_at":now}
-            try:c.update_one({"user_id":request.user.id},{"$setOnInsert":sub},upsert=True)
-            except Exception:
-                pass
-            sub=c.find_one({"user_id":request.user.id}) or sub
-        active=sub.get("plan")=="premium" and sub.get("current_period_end") and sub["current_period_end"]>now
-        if sub.get("plan")=="premium" and not active:c.update_one({"user_id":request.user.id},{"$set":{"plan":"free","updated_at":now}})
-        try:amount=premium_amount()
-        except ChapaConfigurationError:amount=None
-        return Response({"plan":"premium" if active else "free","premium_active":bool(active),"current_period_end":sub.get("current_period_end"),"premium_amount_etb":str(amount) if amount else "500.00","checkout_available":bool(amount and os.getenv("CHAPA_SECRET_KEY") and os.getenv("SITE_URL") and os.getenv("FRONTEND_URL")),"usage":usage_status(request.user.id, now)})
+    permission_classes = [IsAuthenticated]
 
-class PremiumCheckoutView(APIView):
-    permission_classes=[IsAuthenticated]
-    def post(self,request):
-        s=CheckoutRequestSerializer(data=request.data);s.is_valid(raise_exception=True);v=s.validated_data
-        tx=None
-        try:
-            amount=premium_amount()
-            if not amount:raise ChapaConfigurationError("Premium price is not configured.")
-            if not all(os.getenv(k) for k in ("CHAPA_SECRET_KEY","SITE_URL","FRONTEND_URL")):raise ChapaConfigurationError("Chapa settings are incomplete.")
-            tx=new_transaction_reference();now=datetime.now(timezone.utc)
-            doc={"user_id":request.user.id,"tx_ref":tx,"amount":str(amount),"currency":"ETB","status":"pending","provider_reference":"","created_at":now,"verified_at":None}
-            collections()["payments"].insert_one(doc)
-            url=initialize_payment(user=request.user,first_name=v["first_name"],last_name=v["last_name"],email=v["email"],amount=amount,tx_ref=tx)
-            return Response({"checkout_url":url},status=201)
-        except ChapaConfigurationError as e:
-            if tx:collections()["payments"].update_one({"tx_ref":tx,"status":"pending"},{"$set":{"status":"failed"}})
-            return Response({"detail":str(e)},status=503)
-        except ChapaProviderError as e:
-            if tx:collections()["payments"].update_one({"tx_ref":tx,"status":"pending"},{"$set":{"status":"failed"}})
-            return Response({"detail":str(e)},status=502)
+    def get(self, request):
+        now = datetime.now(timezone.utc)
+        c = collections()
+        sub = c["subscriptions"].find_one({"user_id": request.user.id})
+        active = bool(sub and sub.get("plan") == "premium" and sub.get("current_period_end") and sub["current_period_end"] > now)
+        if sub and sub.get("plan") == "premium" and not active:
+            c["subscriptions"].update_one({"user_id": request.user.id}, {"$set": {"plan": "free", "updated_at": now}})
+        payments = [_payment_summary(p) for p in c["payments"].find({"user_id": request.user.id, "method": {"$in": list(PAYMENT_METHODS)}}).sort("created_at", -1).limit(10)]
+        return Response({
+            "plan": "premium" if active else "free", "premium_active": active,
+            "current_period_end": sub.get("current_period_end") if sub else None,
+            "premium_amount_etb": str(PRICE), "checkout_available": True,
+            "payment_accounts": _public_payment_accounts(), "payment_requests": payments,
+            "usage": usage_status(request.user.id, now),
+        })
 
-class ChapaCallbackView(APIView):
-    permission_classes=[AllowAny];authentication_classes=[]
-    def get(self,request):
-        tx=request.query_params.get("trx_ref") or request.query_params.get("tx_ref")
-        front=os.getenv("FRONTEND_URL","http://localhost:5173").rstrip("/")
-        if not tx:return redirect(front+"/billing?payment=failed")
-        c=collections();payment=c["payments"].find_one({"tx_ref":tx})
-        if not payment:return redirect(front+"/billing?payment=failed")
-        if payment["status"]=="success":return redirect(front+"/billing?payment=success")
+
+class ManualPaymentView(APIView):
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request):
+        method = str(request.data.get("method", "")).lower().strip()
+        reference = str(request.data.get("transaction_reference", "")).strip()
+        proof = request.FILES.get("proof")
+        if method not in PAYMENT_METHODS:
+            return Response({"method": ["Choose Telebirr or CBE."]}, status=400)
+        if not reference or len(reference) > 120:
+            return Response({"transaction_reference": ["Enter a valid transaction reference (maximum 120 characters)."]}, status=400)
+        if not proof:
+            return Response({"proof": ["Upload your payment screenshot."]}, status=400)
+        if proof.size > MAX_PROOF_BYTES:
+            return Response({"proof": ["Screenshot must be 4 MB or smaller."]}, status=400)
         try:
-            data=verify_payment(tx)
-            paid=Decimal(str(data.get("amount"))).quantize(Decimal("0.01"));expected=Decimal(str(payment["amount"])).quantize(Decimal("0.01"))
-        except (ChapaConfigurationError,ChapaProviderError,InvalidOperation,TypeError,ValueError):return redirect(front+"/billing?payment=pending")
-        valid=str(data.get("status","")).lower()=="success" and str(data.get("tx_ref",""))==tx and str(data.get("currency","")).upper()==payment["currency"] and paid==expected
-        if not valid:
-            c["payments"].update_one({"tx_ref":tx,"status":"pending"},{"$set":{"status":"failed"}})
-            return redirect(front+"/billing?payment=failed")
-        now=datetime.now(timezone.utc)
-        # Atlas supports multi-document transactions; payment state and entitlement
-        # are committed together so a retry cannot grant Premium twice.
+            raw = proof.read()
+            image = Image.open(BytesIO(raw))
+            image.verify()
+            content_type = Image.MIME.get(image.format)
+            if content_type not in {"image/jpeg", "image/png", "image/webp"}:
+                raise ValueError("Unsupported image format.")
+        except (UnidentifiedImageError, OSError, ValueError):
+            return Response({"proof": ["Upload a valid JPG, PNG, or WebP screenshot."]}, status=400)
+
+        c = collections()
+        now = datetime.now(timezone.utc)
+        existing = c["payments"].find_one({"transaction_reference_normalized": reference.casefold()})
+        if existing:
+            return Response({"transaction_reference": ["This transaction reference has already been submitted."]}, status=409)
+        doc = {
+            "user_id": request.user.id, "username": request.user.username, "email": request.user.email,
+            "method": method, "amount": "500.00", "currency": "ETB",
+            "transaction_reference": reference, "transaction_reference_normalized": reference.casefold(),
+            "status": "pending", "admin_note": "", "proof_data": Binary(raw), "proof_content_type": content_type,
+            "created_at": now, "reviewed_at": None, "reviewed_by": None,
+        }
         try:
-            with get_client().start_session() as session:
-                with session.start_transaction():
-                    changed=c["payments"].update_one({"tx_ref":tx,"status":"pending"},{"$set":{"status":"success","provider_reference":str(data.get("reference",""))[:120],"verified_at":now}},session=session)
-                    if changed.modified_count:
-                        sub=c["subscriptions"].find_one({"user_id":payment["user_id"]},session=session)
-                        start=max(now,sub.get("current_period_end") or now) if sub else now
-                        c["subscriptions"].update_one({"user_id":payment["user_id"]},{"$set":{"plan":"premium","current_period_start":start,"current_period_end":start+timedelta(days=30),"updated_at":now}},upsert=True,session=session)
-                        c["usage"].update_many({"user_id":payment["user_id"]},{"$set":{"used":0,"window_started_at":start}},session=session)
-        except Exception:
-            return redirect(front+"/billing?payment=pending")
-        return redirect(front+"/billing?payment=success")
+            result = c["payments"].insert_one(doc)
+        except Exception as exc:
+            if getattr(exc, "code", None) == 11000:
+                return Response({"transaction_reference": ["This transaction reference has already been submitted."]}, status=409)
+            raise
+        doc["_id"] = result.inserted_id
+        return Response({"payment": _payment_summary(doc), "detail": "Payment proof submitted. Premium will be activated after an administrator verifies the transfer."}, status=201)
+
+
+class PaymentProofView(APIView):
+    permission_classes = [IsAuthenticated, IsAdminUser]
+
+    def get(self, request, pk):
+        from bson import ObjectId
+        if not ObjectId.is_valid(pk):
+            return Response({"detail": "Invalid payment ID."}, status=400)
+        doc = collections()["payments"].find_one({"_id": ObjectId(pk), "method": {"$in": list(PAYMENT_METHODS)}})
+        if not doc or not doc.get("proof_data"):
+            return Response({"detail": "Payment proof not found."}, status=404)
+        response = HttpResponse(bytes(doc["proof_data"]), content_type=doc.get("proof_content_type", "application/octet-stream"))
+        response["Content-Disposition"] = 'inline; filename="payment-proof"'
+        response["X-Content-Type-Options"] = "nosniff"
+        return response

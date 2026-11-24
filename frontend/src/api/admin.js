@@ -5,6 +5,8 @@ export const adminApi = {
   list: async (section, params = {}) => (await api.get(`/admin/${section}/`, { params })).data,
   updateUser: async (id, payload) => (await api.patch(`/admin/users/${id}/`, payload)).data,
   updateSubscription: async (id, payload) => (await api.patch(`/admin/subscriptions/${id}/`, payload)).data,
+  reviewPayment: async (id, payload) => (await api.patch(`/admin/payments/${id}/`, payload)).data,
+  paymentProofUrl: (id) => `/api/admin/payments/${id}/proof/`,
   deleteRecord: async (section, id) => api.delete(`/admin/${section}/${id}/`),
   updateSettings: async (payload) => (await api.patch('/admin/settings/', payload)).data,
 }

@@ -12,7 +12,7 @@ def _clean(doc):
         return None
     result = {}
     for key, value in doc.items():
-        if key in {"password", "profile_photo_data"}:
+        if key in {"password", "profile_photo_data", "proof_data"}:
             continue
         if key == "_id":
             result["id"] = str(value)
@@ -24,6 +24,8 @@ def _clean(doc):
             continue
         else:
             result[key] = value
+    if "proof_data" in doc:
+        result["proof_available"] = bool(doc.get("proof_data"))
     return result
 
 
@@ -54,7 +56,8 @@ class AdminOverviewAPIView(APIView):
             "subscriptions": c["subscriptions"].count_documents({}),
             "premium_subscriptions": c["subscriptions"].count_documents({"plan": "premium"}),
             "payments": c["payments"].count_documents({}),
-            "successful_payments": c["payments"].count_documents({"status": "success"}),
+            "successful_payments": c["payments"].count_documents({"status": {"$in": ["success", "approved"]}}),
+            "pending_payments": c["payments"].count_documents({"status": "pending"}),
         })
 
 
@@ -96,9 +99,38 @@ class AdminCollectionAPIView(APIView):
         })
 
     def patch(self, request, section, pk=None):
+        if section == "payments" and pk and ObjectId.is_valid(pk):
+            payment_id = ObjectId(pk)
+            payment = collections()["payments"].find_one({"_id": payment_id, "method": {"$in": ["telebirr", "cbe"]}})
+            if not payment: return Response({"detail": "Manual payment request not found."}, status=404)
+            if payment.get("status") != "pending": return Response({"detail": "This payment has already been reviewed."}, status=409)
+            decision = request.data.get("decision")
+            note = str(request.data.get("admin_note", "")).strip()[:500]
+            if decision not in {"approve", "reject"}: return Response({"decision": ["Choose approve or reject."]}, status=400)
+            if decision == "reject" and not note: return Response({"admin_note": ["Provide a reason when rejecting a payment."]}, status=400)
+            now = datetime.now(timezone.utc)
+            new_status = "approved" if decision == "approve" else "rejected"
+            changed = collections()["payments"].update_one({"_id": payment_id, "status": "pending"}, {"$set": {"status": new_status, "admin_note": note, "reviewed_at": now, "reviewed_by": request.user.id, "reviewed_by_username": request.user.username}})
+            if not changed.modified_count: return Response({"detail": "This payment was already reviewed by another administrator."}, status=409)
+            if decision == "approve":
+                subscriptions = collections()["subscriptions"]
+                current = subscriptions.find_one({"user_id": payment["user_id"]})
+                end = current.get("current_period_end") if current and current.get("plan") == "premium" else None
+                start = max(now, end) if end and end > now else now
+                subscriptions.update_one({"user_id": payment["user_id"]}, {"$set": {"plan": "premium", "current_period_start": start, "current_period_end": start + timedelta(days=30), "updated_at": now, "last_payment_id": str(payment_id)}}, upsert=True)
+                collections()["usage"].update_many({"user_id": payment["user_id"]}, {"$set": {"used": 0, "window_started_at": start}})
+            _audit(request.user, "payment." + new_status, "payments", payment_id, {"user_id": payment["user_id"], "amount": payment.get("amount"), "method": payment.get("method"), "transaction_reference": payment.get("transaction_reference"), "admin_note": note})
+            return Response(_clean(collections()["payments"].find_one({"_id": payment_id})))
         if section == "settings":
             allowed = {"maintenance_mode", "registration_enabled", "ai_enabled"}
+            text_fields = {"telebirr_account_name": 120, "telebirr_account_number": 80, "cbe_account_name": 120, "cbe_account_number": 80, "cbe_branch": 120}
             changes = {key: bool(value) for key, value in request.data.items() if key in allowed}
+            for key, maximum in text_fields.items():
+                if key in request.data:
+                    value = str(request.data[key]).strip()
+                    if len(value) > maximum:
+                        return Response({key: ["Account field is too long."]}, status=400)
+                    changes[key] = value
             if not changes:
                 return Response({"detail": "No supported settings supplied."}, status=400)
             c = collections()["system_settings"]

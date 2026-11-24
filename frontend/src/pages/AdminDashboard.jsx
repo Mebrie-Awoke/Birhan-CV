@@ -29,7 +29,7 @@ export default function AdminDashboard() {
     try {
       const [summary, records] = await Promise.all([adminApi.overview(), adminApi.list(section)])
       setOverview(summary); setData(records)
-      if (section === 'settings') setAccountForm({ telebirr_account_name: records.results[0]?.telebirr_account_name || '', telebirr_account_number: records.results[0]?.telebirr_account_number || '', cbe_account_name: records.results[0]?.cbe_account_name || '', cbe_account_number: records.results[0]?.cbe_account_number || '', cbe_branch: records.results[0]?.cbe_branch || '' })
+      if (section === 'settings') setAccountForm({ telebirr_account_name: records.results[0]?.telebirr_account_name || '', telebirr_account_number: records.results[0]?.telebirr_account_number || '+251922545447', cbe_account_name: records.results[0]?.cbe_account_name || '', cbe_account_number: records.results[0]?.cbe_account_number || '1000591936666', cbe_branch: records.results[0]?.cbe_branch || '' })
     } catch (e) {
       setError(e.response?.data?.detail || 'Unable to load administrator data. Check your permissions and API connection.')
     } finally { setBusy(false) }

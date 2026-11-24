@@ -14,7 +14,7 @@ class ChapaProviderError(Exception):
 
 
 def premium_amount():
-    raw = os.getenv("CHAPA_PREMIUM_AMOUNT_ETB", "").strip()
+    raw = os.getenv("CHAPA_PREMIUM_AMOUNT_ETB", "500").strip()
     if not raw:
         return None
     try:

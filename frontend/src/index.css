@@ -1572,3 +1572,12 @@ input,textarea,select { border-radius:9px; }
 .page-content{max-width:1480px;padding:26px 30px 52px}
 @media(max-width:1120px){.sidebar{width:206px;flex-basis:206px}.main-column{width:calc(100% - 206px);margin-left:206px}.topbar{padding-left:22px;padding-right:22px}.page-content{padding-left:22px;padding-right:22px}}
 @media(max-width:760px){.sidebar{width:270px;flex-basis:270px;padding:18px 14px 15px}.topbar{height:56px;padding:0 14px}.topbar-context{margin:0 0 0 10px}.account-menu{top:calc(100% + 7px);right:0;z-index:100;width:184px}.page-content{padding:18px 15px 40px}}
+
+/* Keep the template gallery cards compact instead of stretching across the page. */
+.templates-gallery{width:100%;max-width:1120px;margin:0 auto}
+.templates-gallery .template-grid-clean{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.templates-gallery .template-card-visual{min-width:0;max-width:100%}
+.templates-gallery .template-card-visual .template-card-preview{aspect-ratio:0.82;height:auto;min-height:0;padding:12px 10px 0}
+.templates-gallery .template-card-visual .resume-preview{max-width:100%}
+@media(max-width:900px){.templates-gallery .template-grid-clean{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media(max-width:560px){.templates-gallery .template-grid-clean{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.templates-gallery .template-card-visual .template-card-preview{padding:8px 6px 0;aspect-ratio:.76}}

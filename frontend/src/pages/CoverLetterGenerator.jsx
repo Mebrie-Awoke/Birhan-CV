@@ -36,7 +36,7 @@ export default function CoverLetterGenerator() {
         resume_text: resumeText,
         job_description: jobDescription,
         tone,
-        title: title.trim() || 'Mebrie Awoke — Cover Letter',
+        title: title.trim() || 'Cover Letter',
       })
       setActive(letter)
       setLetters((current) => [letter, ...current.filter((item) => item.id !== letter.id)])
@@ -94,21 +94,20 @@ export default function CoverLetterGenerator() {
         <span className="page-icon"><FileText size={20} /></span>
         <div><span className="eyebrow">AI CAREER TOOLS</span><h1>Cover letter generator</h1><p>Create a tailored first draft grounded in your actual experience.</p></div>
       </header>
-      <div className="cover-letter-privacy">Your resume details and job description are sent to Groq for generation. Prospira saves only the generated letter, not the source text.</div>
       <div className="cover-letter-layout">
         <form className="account-form-card cover-letter-form" onSubmit={generate}>
-          <div className="account-form-heading"><span className="account-section-icon"><Sparkles size={18} /></span><div><h2>Build your letter</h2><p>Give the AI evidence to work with. It must not invent experience.</p></div></div>
-          <label className="field"><span>Resume details</span><textarea value={resumeText} onChange={(event) => setResumeText(event.target.value)} rows={10} maxLength={20000} placeholder="Paste your resume text here. Include your experience, education, projects, and skills." required /></label>
-          <label className="field"><span>Target job description</span><textarea value={jobDescription} onChange={(event) => setJobDescription(event.target.value)} rows={8} maxLength={12000} placeholder="Paste the job description for the role you are applying to." required /></label>
-          <label className="field"><span>Document title</span><input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={160} placeholder="Mebrie Awoke — Software Engineer Application" /></label>
+          <div className="account-form-heading"><span className="account-section-icon"><Sparkles size={18} /></span><div><h2>Build your letter</h2><p>Create a focused letter using your experience and the role requirements.</p></div></div>
+          <label className="field"><span>Resume details</span><textarea value={resumeText} onChange={(event) => setResumeText(event.target.value)} rows={10} maxLength={20000} placeholder="Include your experience, education, projects, and relevant skills." required /></label>
+          <label className="field"><span>Target job description</span><textarea value={jobDescription} onChange={(event) => setJobDescription(event.target.value)} rows={8} maxLength={12000} placeholder="Paste the job description for your target role." required /></label>
+          <label className="field"><span>Document title</span><input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={160} placeholder="e.g. Software Engineer Application" /></label>
           <label className="field"><span>Writing tone</span><select value={tone} onChange={(event) => setTone(event.target.value)}><option value="professional">Professional</option><option value="confident">Confident</option><option value="warm">Warm and personable</option></select></label>
           {error && <div className="form-error" role="alert">{error}</div>}
           {notice && <div className="success-notice" role="status"><Check size={14} /> {notice}</div>}
           <button className="button button-primary" type="submit" disabled={loading || !resumeText.trim() || !jobDescription.trim()}>{loading ? <LoaderCircle className="spin" size={15} /> : <Sparkles size={15} />} {loading ? 'Writing your letter…' : 'Generate cover letter'}</button>
         </form>
         <section className="cover-letter-output">
-          <div className="cover-letter-output-head"><div><span className="eyebrow">YOUR DRAFT</span><h2>{active?.title || 'Your cover letter will appear here'}</h2></div>{active && <div className="cover-letter-output-actions"><button className="button button-outline" type="button" onClick={copyLetter}><Copy size={14} /> Copy</button><button className="button button-primary" type="button" onClick={saveEdits} disabled={saving}>{saving ? <LoaderCircle className="spin" size={14} /> : <Save size={14} />} Save edits</button></div>}</div>
-          {active ? <><input className="cover-letter-title-edit" aria-label="Edit cover letter title" value={active.title} onChange={(event) => setActive((current) => ({ ...current, title: event.target.value }))} /><textarea className="cover-letter-editor" aria-label="Edit generated cover letter" value={active.content} onChange={(event) => setActive((current) => ({ ...current, content: event.target.value }))} rows={25} /></> : <div className="empty-state"><span className="empty-icon"><FileText size={22} /></span><h2>Ready when you are</h2><p>Submit your resume details and a job description to create a personalized draft.</p></div>}
+          <div className="cover-letter-output-head"><div><span className="eyebrow">YOUR DRAFT</span><h2>{active?.title || 'Your draft'}</h2></div>{active && <div className="cover-letter-output-actions"><button className="button button-outline" type="button" onClick={copyLetter}><Copy size={14} /> Copy</button><button className="button button-primary" type="button" onClick={saveEdits} disabled={saving}>{saving ? <LoaderCircle className="spin" size={14} /> : <Save size={14} />} Save edits</button></div>}</div>
+          {active ? <><input className="cover-letter-title-edit" aria-label="Edit cover letter title" value={active.title} onChange={(event) => setActive((current) => ({ ...current, title: event.target.value }))} /><textarea className="cover-letter-editor" aria-label="Edit generated cover letter" value={active.content} onChange={(event) => setActive((current) => ({ ...current, content: event.target.value }))} rows={25} /></> : <div className="empty-state"><span className="empty-icon"><FileText size={22} /></span><h2>Ready when you are</h2><p>Your generated cover letter will appear here.</p></div>}
         </section>
       </div>
       <section className="cover-letter-library"><div className="cover-letter-library-heading"><h2>Saved cover letters</h2><span>{letters.length} saved</span></div>

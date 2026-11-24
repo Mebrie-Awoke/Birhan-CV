@@ -112,3 +112,66 @@ class MongoBackendAPITests(APITestCase):
             {"is_staff": True}, format="json"
         )
         self.assertEqual(response.status_code, 403)
+
+
+    def test_manual_payment_requires_admin_approval_before_premium(self):
+        from io import BytesIO
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        self.register_and_login()
+        self.mongo["prospira_test"].system_settings.insert_one({
+            "_id": "platform", "telebirr_account_name": "Prospira", "telebirr_account_number": "0911000000"
+        })
+        image = Image.new("RGB", (2, 2), "white")
+        buffer = BytesIO()
+        image.save(buffer, format="PNG")
+        upload = SimpleUploadedFile("receipt.png", buffer.getvalue(), content_type="image/png")
+        submitted = self.client.post("/api/billing/manual-payment/", {
+            "method": "telebirr", "transaction_reference": "TEL-RECEIPT-001", "proof": upload
+        }, format="multipart")
+        self.assertEqual(submitted.status_code, 201, submitted.data)
+        payment_id = submitted.data["payment"]["id"]
+        self.assertEqual(submitted.data["payment"]["status"], "pending")
+        self.assertIsNone(self.mongo["prospira_test"].subscriptions.find_one({"user_id": self.mongo["prospira_test"].users.find_one({"username_normalized": "tester"}) and str(self.mongo["prospira_test"].users.find_one({"username_normalized": "tester"})["_id"])}))
+
+        self.mongo["prospira_test"].users.update_one({"username_normalized": "tester"}, {"$set": {"is_staff": True}})
+        approved = self.client.patch("/api/admin/payments/" + payment_id + "/", {"decision": "approve"}, format="json")
+        self.assertEqual(approved.status_code, 200, approved.data)
+        self.assertEqual(approved.data["status"], "approved")
+        user_id = str(self.mongo["prospira_test"].users.find_one({"username_normalized": "tester"})["_id"])
+        subscription = self.mongo["prospira_test"].subscriptions.find_one({"user_id": user_id})
+        self.assertEqual(subscription["plan"], "premium")
+        self.assertEqual(subscription["current_period_end"] - subscription["current_period_start"], timedelta(days=30))
+        proof = self.client.get("/api/admin/payments/" + payment_id + "/proof/")
+        self.assertEqual(proof.status_code, 200)
+        self.assertEqual(proof["Content-Type"], "image/png")
+        duplicate = self.client.patch("/api/admin/payments/" + payment_id + "/", {"decision": "approve"}, format="json")
+        self.assertEqual(duplicate.status_code, 409)
+
+    def test_manual_payment_reject_requires_reason_and_does_not_grant_premium(self):
+        from io import BytesIO
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        self.register_and_login()
+        self.mongo["prospira_test"].system_settings.insert_one({
+            "_id": "platform", "cbe_account_name": "Prospira", "cbe_account_number": "1000000000000"
+        })
+        image = Image.new("RGB", (2, 2), "white")
+        buffer = BytesIO()
+        image.save(buffer, format="PNG")
+        upload = SimpleUploadedFile("receipt.png", buffer.getvalue(), content_type="image/png")
+        submitted = self.client.post("/api/billing/manual-payment/", {
+            "method": "cbe", "transaction_reference": "CBE-RECEIPT-001", "proof": upload
+        }, format="multipart")
+        self.assertEqual(submitted.status_code, 201, submitted.data)
+        payment_id = submitted.data["payment"]["id"]
+        self.mongo["prospira_test"].users.update_one({"username_normalized": "tester"}, {"$set": {"is_staff": True}})
+        rejected = self.client.patch("/api/admin/payments/" + payment_id + "/", {"decision": "reject"}, format="json")
+        self.assertEqual(rejected.status_code, 400)
+        rejected = self.client.patch("/api/admin/payments/" + payment_id + "/", {"decision": "reject", "admin_note": "Transfer not found in receiving account."}, format="json")
+        self.assertEqual(rejected.status_code, 200, rejected.data)
+        self.assertEqual(rejected.data["status"], "rejected")
+        user_id = str(self.mongo["prospira_test"].users.find_one({"username_normalized": "tester"})["_id"])
+        self.assertIsNone(self.mongo["prospira_test"].subscriptions.find_one({"user_id": user_id}))

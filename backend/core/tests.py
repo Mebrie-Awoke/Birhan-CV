@@ -133,7 +133,14 @@ class MongoBackendAPITests(APITestCase):
         self.assertEqual(submitted.status_code, 201, submitted.data)
         payment_id = submitted.data["payment"]["id"]
         self.assertEqual(submitted.data["payment"]["status"], "pending")
-        self.assertIsNone(self.mongo["prospira_test"].subscriptions.find_one({"user_id": self.mongo["prospira_test"].users.find_one({"username_normalized": "tester"}) and str(self.mongo["prospira_test"].users.find_one({"username_normalized": "tester"})["_id"])}))
+        user_doc = self.mongo["prospira_test"].users.find_one({"username_normalized": "tester"})
+        user_id = str(user_doc["_id"])
+        self.assertIsNone(self.mongo["prospira_test"].subscriptions.find_one({"user_id": user_id}))
+        second_upload = SimpleUploadedFile("second.png", buffer.getvalue(), content_type="image/png")
+        second_request = self.client.post("/api/billing/manual-payment/", {
+            "method": "telebirr", "transaction_reference": "TEL-RECEIPT-002", "proof": second_upload
+        }, format="multipart")
+        self.assertEqual(second_request.status_code, 409)
 
         self.mongo["prospira_test"].users.update_one({"username_normalized": "tester"}, {"$set": {"is_staff": True}})
         approved = self.client.patch("/api/admin/payments/" + payment_id + "/", {"decision": "approve"}, format="json")

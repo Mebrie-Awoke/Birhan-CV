@@ -1581,3 +1581,55 @@ input,textarea,select { border-radius:9px; }
 .templates-gallery .template-card-visual .resume-preview{max-width:100%}
 @media(max-width:900px){.templates-gallery .template-grid-clean{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
 @media(max-width:560px){.templates-gallery .template-grid-clean{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.templates-gallery .template-card-visual .template-card-preview{padding:8px 6px 0;aspect-ratio:.76}}
+
+
+/* Template gallery resume previews: preserve an A4-like page instead of shrinking the document twice. */
+.templates-gallery .template-card-preview {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  aspect-ratio: 0.74;
+  height: auto;
+  min-height: 0;
+  padding: 14px 8px 0;
+  overflow: hidden;
+  background: #f1f4f9;
+}
+.templates-gallery .template-card-preview .resume-preview,
+.templates-gallery .template-card-preview .resume-preview-compact {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  display: block;
+  flex: none;
+  width: 640px !important;
+  min-width: 640px;
+  min-height: 900px;
+  margin: 0;
+  transform: translateX(-50%) scale(.44);
+  transform-origin: top center;
+  box-shadow: 0 5px 18px rgba(20, 35, 60, .13);
+}
+.templates-gallery .resume-preview-compact .preview-header h1 { font-size: 34px; }
+.templates-gallery .resume-preview-compact .preview-professional-title { font-size: 15px; }
+.templates-gallery .resume-preview-compact .resume-preview-contact { font-size: 10px; line-height: 1.5; }
+.templates-gallery .resume-preview-compact .preview-section { margin-top: 17px; }
+.templates-gallery .resume-preview-compact .preview-section h3 { font-size: 12px; line-height: 1.35; }
+.templates-gallery .resume-preview-compact .preview-summary,
+.templates-gallery .resume-preview-compact .preview-entry p,
+.templates-gallery .resume-preview-compact .preview-entry-heading strong,
+.templates-gallery .resume-preview-compact .preview-entry-heading span,
+.templates-gallery .resume-preview-compact .preview-skills span { font-size: 11px; line-height: 1.5; }
+.templates-gallery .resume-preview-compact .preview-entry { margin-bottom: 10px; }
+.templates-gallery .resume-preview-compact .preview-premium-layout .preview-section h3 { font-size: 12px; }
+@media (max-width: 900px) {
+  .templates-gallery .template-card-preview .resume-preview,
+  .templates-gallery .template-card-preview .resume-preview-compact { transform: translateX(-50%) scale(.44); }
+}
+@media (max-width: 560px) {
+  .templates-gallery .template-card-preview { aspect-ratio: .72; padding: 10px 4px 0; }
+  .templates-gallery .template-card-preview .resume-preview,
+  .templates-gallery .template-card-preview .resume-preview-compact { top: 10px; transform: translateX(-50%) scale(.36); }
+  .templates-gallery .resume-preview-compact .preview-header h1 { font-size: 32px; }
+}

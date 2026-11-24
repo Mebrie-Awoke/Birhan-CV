@@ -12,6 +12,7 @@ from core.principals import MongoUser
 from core.tokens import issue_tokens
 from resumes.views import ResumePhotoFileAPIView
 from core.admin_api import AdminOverviewAPIView,AdminCollectionAPIView
+from billing.views import PaymentProofView
 import re
 
 @require_safe
@@ -72,6 +73,7 @@ urlpatterns=[
  path("api/resume-photo/<str:token>/",ResumePhotoFileAPIView.as_view(),name="resume-photo-file"),
  path("api/admin/overview/",AdminOverviewAPIView.as_view(),name="admin-overview"),
  path("api/admin/<str:section>/",AdminCollectionAPIView.as_view(),name="admin-collection"),
+ path("api/admin/payments/<str:pk>/proof/",PaymentProofView.as_view(),name="admin-payment-proof"),
  path("api/admin/<str:section>/<str:pk>/",AdminCollectionAPIView.as_view(),name="admin-record"),
  path("api/",include("resumes.urls")),
  path("api/account/",include("accounts.urls")),

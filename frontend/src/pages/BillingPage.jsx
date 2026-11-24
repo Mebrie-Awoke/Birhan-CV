@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, Crown, LoaderCircle, ShieldCheck, Sparkles, Upload, Clock3 } from 'lucide-react'
+import { Check, CreditCard, LoaderCircle, ShieldCheck, Upload, Clock3 } from 'lucide-react'
 import { billingApi } from '../api/billing'
 import { accountApi } from '../api/account'
 import { getApiError } from '../utils/apiErrors'
@@ -51,14 +51,14 @@ export default function BillingPage() {
   const pending = (subscription?.payment_requests || []).some(item => item.status === 'pending')
 
   return <main className="billing-page">
-    <header className="page-title-row"><span className="page-icon"><Crown size={20} /></span><div><span className="eyebrow">PROSPIRA PLANS</span><h1>Plans and billing</h1><p>Upgrade your career workspace with Premium.</p></div></header>
+    <header className="page-title-row"><span className="page-icon"><CreditCard size={20} /></span><div><span className="eyebrow">PROSPIRA PLANS</span><h1>Plans and billing</h1><p>Upgrade your career workspace with Premium.</p></div></header>
     {error && <div className="form-error" role="alert">{error}</div>}
     {notice && <div className="success-notice" role="status"><Check size={15} /> {notice}</div>}
     {loading ? <div className="state-panel"><LoaderCircle className="spin" size={20} /> Loading your plan…</div> : <>
       <div className="billing-current-plan"><span><ShieldCheck size={17} /> Current plan</span><strong>{subscription?.premium_active ? 'Premium' : 'Free'}</strong>{subscription?.current_period_end && subscription?.premium_active && <small>Active until {new Date(subscription.current_period_end).toLocaleDateString()}</small>}</div>
       <div className="billing-plans">
         <article className="billing-plan-card"><span className="eyebrow">STARTER</span><h2>Free</h2><p className="billing-price">ETB 0 <small>/ always</small></p><ul><li><Check size={15} /> Create unlimited resumes</li><li><Check size={15} /> 1 PDF export every 30 days</li><li><Check size={15} /> 2 resume analyses every 30 days</li><li><Check size={15} /> 2 job matches every 30 days</li><li><Check size={15} /> 2 cover letters every 30 days</li><li><Check size={15} /> Edit and save your resumes</li></ul><span className="billing-plan-current">{subscription?.premium_active ? 'Available plan' : 'Your current plan'}</span></article>
-        <article className="billing-plan-card billing-plan-premium"><span className="eyebrow"><Sparkles size={13} /> UNLOCK YOUR WORKFLOW</span><h2>Premium</h2><p className="billing-price">ETB 500 <small>/ 30 days</small></p><ul><li><Check size={15} /> Everything in Free</li><li><Check size={15} /> Unlimited PDF exports</li><li><Check size={15} /> Unlimited resume analyses</li><li><Check size={15} /> Unlimited job matches</li><li><Check size={15} /> Unlimited cover letters</li><li><Check size={15} /> Unlimited resume creation</li></ul>{subscription?.premium_active ? <span className="billing-plan-current">Premium is active</span> : <button type="button" className="button button-primary billing-pay-button" onClick={() => document.getElementById('billing-manual-payment')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Pay ETB 500</button>}</article>
+        <article className="billing-plan-card billing-plan-premium"><span className="eyebrow">PREMIUM PLAN</span><h2>Premium</h2><p className="billing-price">ETB 500 <small>/ 30 days</small></p><ul><li><Check size={15} /> Everything in Free</li><li><Check size={15} /> Unlimited PDF exports</li><li><Check size={15} /> Unlimited resume analyses</li><li><Check size={15} /> Unlimited job matches</li><li><Check size={15} /> Unlimited cover letters</li><li><Check size={15} /> Unlimited resume creation</li></ul>{subscription?.premium_active ? <span className="billing-plan-current">Premium is active</span> : <button type="button" className="button button-primary billing-pay-button" onClick={() => document.getElementById('billing-manual-payment')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Pay ETB 500</button>}</article>
       </div>
       {!subscription?.premium_active && <section className="billing-manual-payment" id="billing-manual-payment">
         <div className="billing-payment-heading"><div><span className="eyebrow">MANUAL PAYMENT</span><h2>Transfer ETB 500</h2><p>Use the account details below, then submit your transaction reference and screenshot.</p></div><span className="billing-payment-price">ETB 500</span></div>

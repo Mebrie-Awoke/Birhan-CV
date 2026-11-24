@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Lock, LoaderCircle, Sparkles } from 'lucide-react'
+import { Lock, LoaderCircle } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import ResumePreview from '../components/resumes/ResumePreview'
 import { billingApi } from '../api/billing'
@@ -17,5 +17,5 @@ export default function Templates(){
  return <main className="templates-page templates-gallery"><div className="templates-heading"><span className="eyebrow">RESUME DESIGN LIBRARY</span><h1>Choose a template</h1></div>
  <div className="template-grid template-grid-clean">{templates.map(item=>{const locked=item.premium&&!premium;return <button type="button" key={item.id} className={`template-card template-card-visual ${locked?'template-card-locked':''}`} onClick={()=>choose(item)} aria-label={locked?'Premium template. Upgrade to use.':'Choose resume design'}><div className="template-card-preview"><ResumePreview resume={sampleResume} template={item.id} compact/></div>{locked&&<span className="template-lock"><Lock size={13}/> PREMIUM</span>}</button>})}</div>
  {loading&&<div className="template-loading"><LoaderCircle className="spin" size={16}/> Checking your plan…</div>}
- {!premium&&<div className="template-premium-note"><Sparkles size={16}/><span>Unlock 8 additional professional designs with Premium.</span></div>}</main>
+ {!premium&&<div className="template-premium-note"><span>Premium includes 8 additional resume designs.</span></div>}</main>
 }

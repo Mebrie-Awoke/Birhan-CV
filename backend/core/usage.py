@@ -99,3 +99,10 @@ def usage_status(user_id, now=None):
                 "unlimited": False,
             }
     return result
+
+
+def check_free_allowance(user_id, feature, now=None):
+    if feature not in FREE_LIMITS:
+        raise ValueError("Unknown usage feature.")
+    status = usage_status(user_id, now)[feature]
+    return bool(status["unlimited"] or status["remaining"] > 0), status

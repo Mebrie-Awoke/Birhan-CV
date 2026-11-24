@@ -1310,7 +1310,7 @@ button, input, textarea, select { font-family: inherit; }
 .billing-usage-item { min-width:0; padding:13px; border:1px solid var(--line); border-radius:9px; background:#fbfcff; }
 .billing-usage-item > span,.billing-usage-item > small { display:block; color:var(--muted); font-size:10px; }
 .billing-usage-item > strong { display:block; margin:8px 0; color:var(--ink); font:800 19px Manrope,sans-serif; }
-.billing-usage-item > strong small { color:var(--muted); font:500 10px inherit; }
+.billing-usage-item > strong small { color:var(--muted); font-size:10px; font-weight:500; }
 .billing-usage-track { height:5px; overflow:hidden; margin-bottom:8px; border-radius:9px; background:#e9eef6; }
 .billing-usage-track i { display:block; height:100%; border-radius:9px; background:#2b61d8; }
 .billing-usage-unlimited { display:flex; align-items:center; gap:10px; margin-top:24px; padding:16px 18px; border:1px solid #cce9df; border-radius:10px; color:#176b52; background:#f0fbf6; font-size:12px; font-weight:650; }

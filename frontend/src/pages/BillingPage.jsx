@@ -40,7 +40,13 @@ export default function BillingPage() {
     finally { setSubmitting(false) }
   }
 
-  const accounts = subscription?.payment_accounts || {}
+  // Keep the public receiving numbers visible even if platform settings have
+  // not yet been initialized in the database.
+  const accounts = {
+    telebirr: { account_name: '', account_number: '+251922545447' },
+    cbe: { account_name: '', account_number: '1000591936666', branch: '' },
+    ...(subscription?.payment_accounts || {}),
+  }
   const account = accounts[method] || {}
   const pending = (subscription?.payment_requests || []).some(item => item.status === 'pending')
 

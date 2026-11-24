@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, Copy, FileText, LoaderCircle, RefreshCw, Save, FileText, Trash2 } from 'lucide-react'
+import { Check, Copy, FileText, LoaderCircle, RefreshCw, Save, Trash2 } from 'lucide-react'
 import { analyzerApi } from '../api/analyzer'
 import { getApiError } from '../utils/apiErrors'
 

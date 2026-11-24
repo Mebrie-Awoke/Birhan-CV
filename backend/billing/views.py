@@ -77,6 +77,7 @@ class ChapaCallbackView(APIView):
                         sub=c["subscriptions"].find_one({"user_id":payment["user_id"]},session=session)
                         start=max(now,sub.get("current_period_end") or now) if sub else now
                         c["subscriptions"].update_one({"user_id":payment["user_id"]},{"$set":{"plan":"premium","current_period_start":start,"current_period_end":start+timedelta(days=30),"updated_at":now}},upsert=True,session=session)
+                        c["usage"].update_many({"user_id":payment["user_id"]},{"$set":{"used":0,"window_started_at":start}},session=session)
         except Exception:
             return redirect(front+"/billing?payment=pending")
         return redirect(front+"/billing?payment=success")

@@ -2,7 +2,7 @@
 
 **Build a stronger resume. Present your potential. Move your career forward.**
 
-Prospira is a full-stack resume platform with professional resume templates, PDF export, profile photos, AI resume analysis, cover-letter generation, and Chapa Premium payments.
+Prospira is a full-stack resume platform with professional resume templates, PDF export, profile photos, AI resume analysis, cover-letter generation, and manual Premium payment verification.
 
 ## Stack
 
@@ -11,14 +11,14 @@ Prospira is a full-stack resume platform with professional resume templates, PDF
 - Database: **MongoDB Atlas** via PyMongo (no PostgreSQL application database)
 - Authentication: JWT access/refresh tokens; passwords hashed with Django's PBKDF2 hasher
 - AI: Groq
-- Payments: Chapa
+- Payments: Telebirr and CBE manual transfer with administrator verification
 - Deployment: Docker, Render, Vercel
 
 ## Plans
 
 - **Free:** Unlimited resume creation and editing; one PDF export every rolling 30 days; two resume analyses, two job matches, and two cover-letter generations per rolling 30 days.
 - **Premium:** ETB 500 per 30 days, with unlimited resume creation, PDF exports, resume analyses, job matches, and cover-letter generations.
-- Premium starts only after the backend verifies a successful Chapa payment. Subscriptions do not renew automatically.
+- Premium costs ETB 500 per 30 days. Users submit a Telebirr or CBE transaction reference and screenshot; an administrator must confirm the funds arrived before Premium is activated. Subscriptions do not renew automatically.
 
 ## Data collections
 
@@ -32,7 +32,7 @@ The backend creates these collections and indexes automatically after the first 
 | `cover_letters` | Generated and edited cover letters |
 | `subscriptions` | Free/Premium plan and current billing period |
 | `usage` | Per-feature rolling 30-day Free plan allowances |
-| `payment_transactions` | Chapa transaction references and verification status |
+| `payment_transactions` | Manual payment references, private screenshot proofs, and administrator review status |
 
 MongoDB document IDs are ObjectIds. User-owned resources are queried by both document ID and authenticated owner ID. Unique indexes protect normalized email, username, subscription owner, and payment transaction reference. The backend never uses Django ORM models or PostgreSQL for application data. The SQLite in-memory database alias exists only to satisfy Django's framework checks; it is not persisted or used by product endpoints.
 
@@ -107,8 +107,9 @@ Then run `npm run dev`.
 | GET, PATCH | `/api/account/profile/` | Read/update profile |
 | POST | `/api/account/password/` | Change password and revoke existing JWT sessions |
 | GET | `/api/billing/subscription/` | Read subscription status |
-| POST | `/api/billing/checkout/` | Start Chapa checkout |
-| GET | `/api/billing/chapa/callback/` | Verify Chapa payment server-side |
+| POST | `/api/billing/manual-payment/` | Submit Telebirr or CBE transfer reference and screenshot |
+| GET | `/api/admin/payments/{id}/proof/` | View payment proof (administrator only) |
+| PATCH | `/api/admin/payments/{id}/` | Approve or reject a pending payment (administrator only) |
 
 AI source resume text, uploaded analysis files, and job descriptions are not persisted. Only structured feedback is saved to a user's private analysis history. Resume profile photos are stored as binary data in MongoDB (maximum 5 MB per photo); the API exposes short-lived signed photo URLs.
 
@@ -120,11 +121,11 @@ The root `render.yaml` now defines only the API service. It no longer provisions
 2. In Render environment variables, set `MONGODB_URI` to the Atlas connection string and `MONGODB_DATABASE=prospira`.
 3. Set `CORS_ALLOWED_ORIGINS` to the exact Vercel frontend origin, without a trailing slash.
 4. Set `GROQ_API_KEY` for AI features.
-5. Configure `CHAPA_SECRET_KEY`, `SITE_URL`, and `FRONTEND_URL` only when enabling payments. Premium is priced at ETB 500 per 30 days.
+5. Configure Telebirr and CBE receiving account names and numbers in Admin → Platform settings. Users submit transfer proofs from Billing; admins must verify actual receipt before approving. Premium is ETB 500 per 30 days.
 6. Set Vercel `VITE_API_BASE_URL=https://YOUR-RENDER-SERVICE.onrender.com/api` and redeploy.
 7. Confirm `https://YOUR-RENDER-SERVICE.onrender.com/api/health/` returns HTTP 200 with `"database":"mongodb"`.
 
-Use a dedicated least-privilege Atlas database user, strong secrets, Atlas backups, and an IP access policy that permits the Render service to connect. Do not expose the MongoDB URI to Vercel or the browser. Test registration, login, resume CRUD, photo upload, PDF export, AI history, cover letters, and Chapa sandbox callbacks before considering the release production-ready.
+Use a dedicated least-privilege Atlas database user, strong secrets, Atlas backups, and an IP access policy that permits the Render service to connect. Do not expose the MongoDB URI to Vercel or the browser. Test registration, login, resume CRUD, photo upload, PDF export, AI history, cover letters, and manual payment proof submission, duplicate-reference protection, administrator approval/rejection, and subscription expiry before considering the release production-ready.
 
 ## Docker
 
@@ -151,4 +152,4 @@ py manage.py create_admin --username your-admin-username --email you@example.com
 
 The command prompts for a password (minimum 14 characters) without echoing it. Existing accounts can be promoted by matching both the username and email. Do not create administrator accounts by editing the database manually.
 
-Administrators can use the protected `/admin` workspace to review users, resumes, AI analyses, cover letters, subscriptions, payment records, and audit history; enable/disable accounts; and manage registration and AI feature flags. Only a superuser can grant or revoke administrator access. Payment verification remains server-side and administrator controls do not mark unverified Chapa payments as successful.
+Administrators can use the protected `/admin` workspace to review users, resumes, AI analyses, cover letters, subscriptions, payment records, and audit history; enable/disable accounts; and manage registration and AI feature flags. Only a superuser can grant or revoke administrator access. Manual payment proofs are visible only to administrators. Approval is recorded in the audit log and grants Premium for 30 days; screenshot submission alone never grants access.

@@ -33,6 +33,10 @@ class ResumeListCreateAPIView(APIView):
         return Response([_output(d,request) for d in docs])
     def post(self,request):
         s=ResumeSerializer(data=request.data);s.is_valid(raise_exception=True)
+        template=s.validated_data.get("template_identifier", "classic")
+        premium_templates={"executive","technical","academic","creative","modern-serif","midnight","editorial","signature"}
+        if template in premium_templates and not is_premium(request.user.id):
+            return Response({"detail":"This resume design is available with Prospira Premium."},status=403)
         now=datetime.now(timezone.utc)
         defaults={"template_identifier":"classic","phone":"","location":"","professional_title":"","links":[],"professional_summary":"","education":"","experience":"","skills":"","education_entries":[],"experience_entries":[],"skills_list":[],"projects":[],"certifications":[],"languages":[]}
         defaults.update(s.validated_data)
@@ -52,7 +56,12 @@ class ResumeDetailAPIView(APIView):
         d=self._get(request,pk)
         if not d:return Response({"detail":"Not found."},status=404)
         s=ResumeSerializer(data=request.data,partial=True);s.is_valid(raise_exception=True)
-        update=dict(s.validated_data);update["updated_at"]=datetime.now(timezone.utc)
+        update=dict(s.validated_data)
+        premium_templates={"executive","technical","academic","creative","modern-serif","midnight","editorial","signature"}
+        requested_template=update.get("template_identifier",d.get("template_identifier","classic"))
+        if requested_template in premium_templates and requested_template != d.get("template_identifier") and not is_premium(request.user.id):
+            return Response({"detail":"This resume design is available with Prospira Premium."},status=403)
+        update["updated_at"]=datetime.now(timezone.utc)
         collections()["resumes"].update_one({"_id":d["_id"],"user_id":request.user.id},{"$set":update})
         return Response(_output(collections()["resumes"].find_one({"_id":d["_id"]}),request))
     def put(self,request,pk):return self.patch(request,pk)

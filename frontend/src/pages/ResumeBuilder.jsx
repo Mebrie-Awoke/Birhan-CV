@@ -6,7 +6,8 @@ import { getApiError } from '../utils/apiErrors'
 import ResumePreview, { templateCapabilities } from '../components/resumes/ResumePreview'
 import ProfilePhotoEditor from '../components/resumes/ProfilePhotoEditor'
 import { downloadResumePdf } from '../utils/downloadResumePdf'
-import { templates } from './Templates'
+import { templates, premiumTemplates } from './Templates'
+import { billingApi } from '../api/billing'
 
 const emptyResume = {
   resume_title: '',
@@ -105,6 +106,9 @@ export default function ResumeBuilder() {
   const [pendingPhoto, setPendingPhoto] = useState(null)
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState('')
   const [photoRemoved, setPhotoRemoved] = useState(false)
+  const [premiumActive, setPremiumActive] = useState(false)
+
+  useEffect(() => { billingApi.getSubscription().then(data => setPremiumActive(Boolean(data.premium_active))).catch(() => {}) }, [])
 
   useEffect(() => {
     if (!id) return
@@ -117,6 +121,7 @@ export default function ResumeBuilder() {
 
   const currentIndex = useMemo(() => sections.findIndex(([key]) => key === activeSection), [activeSection])
   function update(key, value) {
+    if (key === 'template_identifier' && premiumTemplates.includes(value) && !premiumActive && !premiumTemplates.includes(resume.template_identifier)) { navigate('/billing'); return }
     setResume((current) => ({ ...current, [key]: value }))
     setSaved(false)
   }
@@ -216,7 +221,7 @@ export default function ResumeBuilder() {
       <div className="builder-topline">
         <div><Link to={id ? `/resumes/${id}` : `/templates?selected=${resume.template_identifier}`} className="back-link"><ArrowLeft size={15} /> {id ? 'Resume details' : 'Change template'}</Link><h1>{id ? 'Edit your resume' : 'Build your resume'}</h1><p>Work through each section. Your preview updates as you type.</p></div>
         <div className="builder-top-actions">
-          <select aria-label="Resume template" value={resume.template_identifier} onChange={(event) => update('template_identifier', event.target.value)}>{templates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}</select>
+          <select aria-label="Resume template" value={resume.template_identifier} onChange={(event) => update('template_identifier', event.target.value)}>{templates.map((template) => <option key={template.id} value={template.id} disabled={template.premium && !premiumActive && template.id !== resume.template_identifier}>{template.id.replace(/-/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase())}{template.premium ? ' · Premium' : ''}</option>)}</select>
           <button className="button button-outline" type="button" onClick={downloadPdf}><Download size={15} /> Download PDF</button>
           <button className="button button-primary" type="submit" form="resume-builder-form" disabled={saving}>{saving ? <LoaderCircle className="spin" size={15} /> : saved ? <Check size={15} /> : <Save size={15} />}{saving ? 'Saving…' : saved ? 'Saved' : 'Save resume'}</button>
         </div>

@@ -33,6 +33,10 @@ TEMPLATE_COLORS = {
     "academic": "#76543B",
     "creative": "#7045B8",
     "compact": "#475569",
+    "modern-serif": "#9A784C",
+    "midnight": "#263F66",
+    "editorial": "#344C6B",
+    "signature": "#54766C",
 }
 
 

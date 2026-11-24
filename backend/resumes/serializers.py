@@ -3,7 +3,7 @@ from rest_framework import serializers
 class ResumeSerializer(serializers.Serializer):
     id = serializers.CharField(read_only=True)
     resume_title = serializers.CharField(required=False, allow_blank=True, max_length=180)
-    template_identifier = serializers.ChoiceField(choices=("classic","modern-blue","minimalist","executive","technical","academic","creative","compact"), required=False)
+    template_identifier = serializers.ChoiceField(choices=("classic","modern-blue","minimalist","executive","technical","academic","creative","compact","modern-serif","midnight","editorial","signature"), required=False)
     full_name = serializers.CharField(max_length=150)
     email = serializers.EmailField()
     phone = serializers.CharField(required=False, allow_blank=True, max_length=30)

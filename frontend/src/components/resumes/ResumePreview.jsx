@@ -154,6 +154,11 @@ export default function ResumePreview({ resume, template = 'classic', compact = 
             <aside><Section title="Education">{education}</Section><Section title="Core strengths"><div className="preview-skills">{skills.map((skill) => <span key={skill}>{skill}</span>)}</div></Section><Section title="Credentials"><p>{list(resume.certifications)}</p></Section><Section title="Languages"><p>{list(resume.languages)}</p></Section></aside>
           </div>
         </>
+      ) : ['modern-serif', 'midnight', 'editorial', 'signature'].includes(template) ? (
+        <div className={`preview-premium-layout preview-premium-${template}`}>
+          <div className="preview-premium-top">{header}</div>
+          <div className="preview-premium-content"><div className="preview-premium-main"><Section title="Profile">{summary}</Section><Section title="Experience">{experience}</Section><Section title="Selected projects">{projects}</Section></div>
+          <aside className="preview-premium-aside"><Section title="Expertise"><div className="preview-skills">{skills.map(skill=><span key={skill}>{skill}</span>)}</div></Section><Section title="Education">{education}</Section><Section title="Credentials"><p>{list(resume.certifications)}</p></Section><Section title="Languages"><p>{list(resume.languages)}</p></Section></aside></div></div>
       ) : (
         <>
           {header}
@@ -180,4 +185,8 @@ export const templateCapabilities = {
   academic: { supportsPhoto: false, photoShape: null },
   creative: { supportsPhoto: true, photoShape: 'circle' },
   compact: { supportsPhoto: false, photoShape: null },
+  'modern-serif': { supportsPhoto: true, photoShape: 'circle' },
+  midnight: { supportsPhoto: true, photoShape: 'square' },
+  editorial: { supportsPhoto: false, photoShape: null },
+  signature: { supportsPhoto: true, photoShape: 'circle' },
 }

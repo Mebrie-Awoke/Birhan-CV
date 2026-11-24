@@ -85,6 +85,8 @@ class ManualPaymentView(APIView):
             return Response({"proof": ["Upload a valid JPG, PNG, or WebP screenshot."]}, status=400)
 
         c = collections()
+        if not _public_payment_accounts()[method].get("account_number"):
+            return Response({"detail": "This payment method is not configured yet. Please contact support."}, status=503)
         now = datetime.now(timezone.utc)
         existing = c["payments"].find_one({"transaction_reference_normalized": reference.casefold()})
         if existing:

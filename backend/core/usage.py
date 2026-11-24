@@ -29,6 +29,8 @@ def consume_free_allowance(user_id, feature, now=None):
         raise ValueError("Unknown usage feature.")
     now = now or datetime.now(timezone.utc)
     user_id = str(user_id)
+    if is_premium(user_id, now):
+        return True, usage_status(user_id, now)[feature]
     usage = collections()["usage"]
     key = f"{user_id}:{feature}"
     cutoff = now - WINDOW

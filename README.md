@@ -14,6 +14,12 @@ Prospira is a full-stack resume platform with professional resume templates, PDF
 - Payments: Chapa
 - Deployment: Docker, Render, Vercel
 
+## Plans
+
+- **Free:** Unlimited resume creation and editing; one PDF export every rolling 30 days; two resume analyses, two job matches, and two cover-letter generations per rolling 30 days.
+- **Premium:** ETB 500 per 30 days, with unlimited resume creation, PDF exports, resume analyses, job matches, and cover-letter generations.
+- Premium starts only after the backend verifies a successful Chapa payment. Subscriptions do not renew automatically.
+
 ## Data collections
 
 The backend creates these collections and indexes automatically after the first successful health check:
@@ -25,6 +31,7 @@ The backend creates these collections and indexes automatically after the first 
 | `resume_analyses` | Private structured AI feedback (not source resume text) |
 | `cover_letters` | Generated and edited cover letters |
 | `subscriptions` | Free/Premium plan and current billing period |
+| `usage` | Per-feature rolling 30-day Free plan allowances |
 | `payment_transactions` | Chapa transaction references and verification status |
 
 MongoDB document IDs are ObjectIds. User-owned resources are queried by both document ID and authenticated owner ID. Unique indexes protect normalized email, username, subscription owner, and payment transaction reference. The backend never uses Django ORM models or PostgreSQL for application data. The SQLite in-memory database alias exists only to satisfy Django's framework checks; it is not persisted or used by product endpoints.
@@ -113,7 +120,7 @@ The root `render.yaml` now defines only the API service. It no longer provisions
 2. In Render environment variables, set `MONGODB_URI` to the Atlas connection string and `MONGODB_DATABASE=prospira`.
 3. Set `CORS_ALLOWED_ORIGINS` to the exact Vercel frontend origin, without a trailing slash.
 4. Set `GROQ_API_KEY` for AI features.
-5. Configure `CHAPA_SECRET_KEY`, `CHAPA_PREMIUM_AMOUNT_ETB`, `SITE_URL`, and `FRONTEND_URL` only when enabling payments.
+5. Configure `CHAPA_SECRET_KEY`, `SITE_URL`, and `FRONTEND_URL` only when enabling payments. Premium is priced at ETB 500 per 30 days.
 6. Set Vercel `VITE_API_BASE_URL=https://YOUR-RENDER-SERVICE.onrender.com/api` and redeploy.
 7. Confirm `https://YOUR-RENDER-SERVICE.onrender.com/api/health/` returns HTTP 200 with `"database":"mongodb"`.
 

@@ -92,7 +92,7 @@ class MongoBackendAPITests(APITestCase):
     def test_premium_plan_bypasses_feature_allowances(self):
         from core.usage import consume_free_allowance
         now = datetime.now(timezone.utc)
-        self.mongo.prospira.subscriptions.insert_one({
+        self.mongo["prospira_test"].subscriptions.insert_one({
             "user_id": "premium-user",
             "plan": "premium",
             "current_period_end": now + timedelta(days=30),

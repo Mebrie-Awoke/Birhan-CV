@@ -1,4 +1,5 @@
 import os
+import uuid
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from io import BytesIO
@@ -93,6 +94,7 @@ class ManualPaymentView(APIView):
             return Response({"transaction_reference": ["This transaction reference has already been submitted."]}, status=409)
         doc = {
             "user_id": request.user.id, "username": request.user.username, "email": request.user.email,
+            "tx_ref": "manual-" + uuid.uuid4().hex,
             "method": method, "amount": "500.00", "currency": "ETB",
             "transaction_reference": reference, "transaction_reference_normalized": reference.casefold(),
             "status": "pending", "admin_note": "", "proof_data": Binary(raw), "proof_content_type": content_type,

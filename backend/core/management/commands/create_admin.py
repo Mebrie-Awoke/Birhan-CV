@@ -1,6 +1,7 @@
 from django.core.management.base import BaseCommand, CommandError
 from django.contrib.auth.hashers import make_password
 from getpass import getpass
+from datetime import datetime, timezone
 
 from core.mongo import collections, ensure_indexes
 
@@ -61,9 +62,7 @@ class Command(BaseCommand):
             "first_name": first_name or (existing.get("first_name", "") if existing else ""),
             "last_name": last_name or (existing.get("last_name", "") if existing else ""),
             "token_version": int(existing.get("token_version", 0)) + 1 if existing else 0,
-            "updated_at": __import__("datetime").datetime.now(
-                __import__("datetime").timezone.utc
-            ),
+            "updated_at": datetime.now(timezone.utc),
         }
         users.update_one(
             {"_id": existing["_id"]} if existing else {"username_normalized": normalized_username},

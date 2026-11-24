@@ -1,10 +1,10 @@
-import { ArrowRight, Check, FileText, LayoutTemplate, ShieldCheck, Sparkles, Target, WandSparkles } from 'lucide-react'
+import { ArrowRight, Check, FileText, LayoutTemplate, ShieldCheck, PenLine, Target } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 const highlights = [
   { icon: LayoutTemplate, title: 'Thoughtful templates', text: 'Choose a clear, polished layout that helps recruiters find what matters.' },
   { icon: Target, title: 'Job-focused feedback', text: 'Understand how your experience aligns with the role you want.' },
-  { icon: WandSparkles, title: 'AI writing assistance', text: 'Turn rough notes into sharper, more confident professional writing.' },
+  { icon: PenLine, title: 'AI writing assistance', text: 'Turn rough notes into sharper, more confident professional writing.' },
   { icon: ShieldCheck, title: 'Your work, in one place', text: 'Create, organize and revisit your resumes from a private workspace.' },
 ]
 
@@ -15,7 +15,7 @@ const steps = [
 ]
 
 function Brand() {
-  return <Link className="public-brand" to="/" aria-label="Prospira home"><span className="public-brand-mark"><Sparkles size={19} /></span><span>prospira</span></Link>
+  return <Link className="public-brand" to="/" aria-label="Prospira home"><span className="public-brand-mark"><FileText size={19} /></span><span>prospira</span></Link>
 }
 
 function ResumeMockup() {
@@ -35,7 +35,7 @@ function ResumeMockup() {
         <section className="mock-section"><h4>CORE SKILLS</h4><div className="mock-skills"><span>Python</span><span>Django</span><span>React</span><span>APIs</span></div></section>
       </div>
       <div className="landing-floating-note"><span><Check size={15} /></span><div><b>A clearer first impression</b><small>Thoughtful structure. Your real story.</small></div></div>
-      <div className="landing-floating-label"><Sparkles size={14} /> Resume studio</div>
+      <div className="landing-floating-label"><FileText size={14} /> Resume studio</div>
     </div>
   )
 }

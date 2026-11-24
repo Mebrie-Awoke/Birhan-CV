@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { FileText, House, Menu, UserRound, X, LogOut, ChevronDown, Sparkles, ScanSearch, Mail, Target, CreditCard, ShieldCheck, LayoutGrid, Settings } from 'lucide-react'
 import { useAuth } from '../../auth/AuthContext'
@@ -14,11 +14,21 @@ const navigation = [
 export default function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const accountRef = useRef(null)
   const { username, fullName, logout, isStaff } = useAuth()
   const navigate = useNavigate()
   const displayName = fullName || username || 'Account'
   const initials = displayName.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'PR'
-  function signOut() { logout(); navigate('/login') }
+  function signOut() { setMenuOpen(false); logout(); navigate('/login') }
+  useEffect(() => {
+    function closeMenu(event) {
+      if (accountRef.current && !accountRef.current.contains(event.target)) setMenuOpen(false)
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', closeMenu)
+    document.addEventListener('keydown', closeMenu)
+    return () => { document.removeEventListener('pointerdown', closeMenu); document.removeEventListener('keydown', closeMenu) }
+  }, [])
   return <div className="app-frame">
     {mobileOpen && <button className="mobile-backdrop" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
     <aside className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`}>
@@ -40,9 +50,9 @@ export default function AppShell() {
       <header className="topbar">
         <button className="mobile-menu icon-button" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={20} /></button>
         <div className="topbar-context"><span className="context-mark"><FileText size={15} /></span><span>Career workspace</span></div>
-        <div className="account-wrap">
+        <div className="account-wrap" ref={accountRef}>
           <button className="account-button" onClick={() => setMenuOpen(open => !open)} aria-expanded={menuOpen}><span className="avatar">{initials}</span><span className="account-name">{displayName}</span><ChevronDown size={15} /></button>
-          {menuOpen && <div className="account-menu"><NavLink to="/profile" onClick={() => setMenuOpen(false)}><UserRound size={15} /> Profile</NavLink><NavLink to="/settings" onClick={() => setMenuOpen(false)}><Settings size={15} /> Settings</NavLink><button onClick={signOut}><LogOut size={15} /> Sign out</button></div>}
+          {menuOpen && <div className="account-menu" role="menu"><NavLink role="menuitem" to="/profile" onClick={() => setMenuOpen(false)}><UserRound size={16} /><span>Profile</span></NavLink><NavLink role="menuitem" to="/settings" onClick={() => setMenuOpen(false)}><Settings size={16} /><span>Settings</span></NavLink><button type="button" role="menuitem" onClick={signOut}><LogOut size={16} /><span>Sign out</span></button></div>}
         </div>
       </header>
       <div className="page-content"><Outlet /></div>

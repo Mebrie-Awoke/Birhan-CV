@@ -5,8 +5,10 @@ export const billingApi = {
     const { data } = await api.get('/billing/subscription/')
     return data
   },
-  async startCheckout(payload) {
-    const { data } = await api.post('/billing/checkout/', payload)
+  async submitManualPayment(payload) {
+    const { data } = await api.post('/billing/manual-payment/', payload, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
     return data
   },
 }

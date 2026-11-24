@@ -1,4 +1,5 @@
 import mongomock
+from datetime import datetime, timedelta, timezone
 from rest_framework.test import APITestCase
 from unittest.mock import patch
 
@@ -68,6 +69,38 @@ class MongoBackendAPITests(APITestCase):
         listing = self.client.get("/api/admin/users/")
         self.assertEqual(listing.status_code, 200, listing.data)
         self.assertEqual(listing.data["count"], 1)
+
+
+    def test_free_plan_feature_allowances_and_30_day_reset(self):
+        from core.usage import consume_free_allowance
+        now = datetime(2026, 11, 24, tzinfo=timezone.utc)
+        allowed, status = consume_free_allowance("free-user", "resume_export", now)
+        self.assertTrue(allowed)
+        self.assertEqual(status["remaining"], 0)
+        allowed, _ = consume_free_allowance("free-user", "resume_export", now + timedelta(days=1))
+        self.assertFalse(allowed)
+        allowed, status = consume_free_allowance("free-user", "resume_export", now + timedelta(days=31))
+        self.assertTrue(allowed)
+        self.assertEqual(status["remaining"], 0)
+
+        for _ in range(2):
+            allowed, _ = consume_free_allowance("free-user", "resume_analysis", now)
+            self.assertTrue(allowed)
+        allowed, _ = consume_free_allowance("free-user", "resume_analysis", now)
+        self.assertFalse(allowed)
+
+    def test_premium_plan_bypasses_feature_allowances(self):
+        from core.usage import consume_free_allowance
+        now = datetime.now(timezone.utc)
+        self.mongo.prospira.subscriptions.insert_one({
+            "user_id": "premium-user",
+            "plan": "premium",
+            "current_period_end": now + timedelta(days=30),
+        })
+        for _ in range(8):
+            allowed, status = consume_free_allowance("premium-user", "cover_letter", now)
+            self.assertTrue(allowed)
+            self.assertTrue(status["unlimited"])
 
     def test_staff_user_cannot_grant_admin_privileges(self):
         self.register_and_login()

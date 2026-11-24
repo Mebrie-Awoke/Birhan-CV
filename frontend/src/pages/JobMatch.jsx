@@ -19,6 +19,7 @@ export default function JobMatch() {
       const data = await analyzerApi.analyze({
         resume_text: resumeText.trim(),
         job_description: jobDescription.trim(),
+        mode: 'job_match',
       })
       setResult(data)
     } catch (requestError) {

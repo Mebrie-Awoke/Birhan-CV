@@ -92,11 +92,11 @@ export default function CoverLetterGenerator() {
     <main className="cover-letter-page">
       <header className="page-title-row">
         <span className="page-icon"><FileText size={20} /></span>
-        <div><span className="eyebrow">AI CAREER TOOLS</span><h1>Cover letter generator</h1><p>Create a tailored first draft grounded in your actual experience.</p></div>
+        <div><span className="eyebrow">AI CAREER TOOLS</span><h1>Cover letter generator</h1></div>
       </header>
       <div className="cover-letter-layout">
         <form className="account-form-card cover-letter-form" onSubmit={generate}>
-          <div className="account-form-heading"><span className="account-section-icon"><FileText size={18} /></span><div><h2>Build your letter</h2><p>Create a focused letter using your experience and the role requirements.</p></div></div>
+          <div className="account-form-heading"><span className="account-section-icon"><FileText size={18} /></span><div><h2>Build your letter</h2></div></div>
           <label className="field"><span>Resume details</span><textarea value={resumeText} onChange={(event) => setResumeText(event.target.value)} rows={10} maxLength={20000} placeholder="Include your experience, education, projects, and relevant skills." required /></label>
           <label className="field"><span>Target job description</span><textarea value={jobDescription} onChange={(event) => setJobDescription(event.target.value)} rows={8} maxLength={12000} placeholder="Paste the job description for your target role." required /></label>
           <label className="field"><span>Document title</span><input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={160} placeholder="e.g. Software Engineer Application" /></label>
@@ -107,11 +107,11 @@ export default function CoverLetterGenerator() {
         </form>
         <section className="cover-letter-output">
           <div className="cover-letter-output-head"><div><span className="eyebrow">YOUR DRAFT</span><h2>{active?.title || 'Your draft'}</h2></div>{active && <div className="cover-letter-output-actions"><button className="button button-outline" type="button" onClick={copyLetter}><Copy size={14} /> Copy</button><button className="button button-primary" type="button" onClick={saveEdits} disabled={saving}>{saving ? <LoaderCircle className="spin" size={14} /> : <Save size={14} />} Save edits</button></div>}</div>
-          {active ? <><input className="cover-letter-title-edit" aria-label="Edit cover letter title" value={active.title} onChange={(event) => setActive((current) => ({ ...current, title: event.target.value }))} /><textarea className="cover-letter-editor" aria-label="Edit generated cover letter" value={active.content} onChange={(event) => setActive((current) => ({ ...current, content: event.target.value }))} rows={25} /></> : <div className="empty-state"><span className="empty-icon"><FileText size={22} /></span><h2>Ready when you are</h2><p>Your generated cover letter will appear here.</p></div>}
+          {active ? <><input className="cover-letter-title-edit" aria-label="Edit cover letter title" value={active.title} onChange={(event) => setActive((current) => ({ ...current, title: event.target.value }))} /><textarea className="cover-letter-editor" aria-label="Edit generated cover letter" value={active.content} onChange={(event) => setActive((current) => ({ ...current, content: event.target.value }))} rows={25} /></> : <div className="empty-state"><span className="empty-icon"><FileText size={22} /></span><h2>Ready when you are</h2></div>}
         </section>
       </div>
       <section className="cover-letter-library"><div className="cover-letter-library-heading"><h2>Saved cover letters</h2><span>{letters.length} saved</span></div>
-        {letters.length ? <div className="cover-letter-list">{letters.map((letter) => <article key={letter.id} className={active?.id === letter.id ? 'cover-letter-list-item active' : 'cover-letter-list-item'}><button type="button" onClick={() => setActive(letter)}><strong>{letter.title}</strong><small>{new Date(letter.updated_at).toLocaleDateString()}</small></button><button className="icon-button" type="button" aria-label={`Delete ${letter.title}`} onClick={() => removeLetter(letter.id)}><Trash2 size={15} /></button></article>)}</div> : <p className="cover-letter-empty">Your generated letters will be listed here.</p>}
+        {letters.length ? <div className="cover-letter-list">{letters.map((letter) => <article key={letter.id} className={active?.id === letter.id ? 'cover-letter-list-item active' : 'cover-letter-list-item'}><button type="button" onClick={() => setActive(letter)}><strong>{letter.title}</strong><small>{new Date(letter.updated_at).toLocaleDateString()}</small></button><button className="icon-button" type="button" aria-label={`Delete ${letter.title}`} onClick={() => removeLetter(letter.id)}><Trash2 size={15} /></button></article>)}</div> : <div className="cover-letter-empty">No saved letters</div>}
       </section>
     </main>
   )

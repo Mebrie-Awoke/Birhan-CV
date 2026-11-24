@@ -183,13 +183,7 @@ export default function Analyzer() {
       <header className="analyzer-heading">
         <span className="eyebrow">CAREER DEVELOPMENT</span>
         <h1>Resume Analyzer</h1>
-        <p>Get evidence-based feedback on your resume and how it aligns with a target role.</p>
       </header>
-
-      <div className="analyzer-privacy-note">
-        <AlertCircle size={17} />
-        <span>Your resume is used to generate tailored feedback. Only the analysis results are saved to your account.</span>
-      </div>
 
       <div className="analyzer-layout">
         <form className="analyzer-form" onSubmit={handleSubmit}>
@@ -197,7 +191,6 @@ export default function Analyzer() {
             <span className="analyzer-card-icon"><FileText size={17} /></span>
             <span>
               <strong>Prepare your analysis</strong>
-              <small>Upload a PDF/DOCX file or paste resume text.</small>
             </span>
           </div>
 
@@ -287,7 +280,6 @@ export default function Analyzer() {
               Cancel analysis
             </button>
           )}
-          <p className="analyzer-submit-note">Files are limited to 5 MB and 10 PDF pages. Scanned/image-only PDFs are not supported yet. <a href="/analysis-history">View saved analyses</a>.</p>
         </form>
 
         <aside className="analyzer-results" aria-label="Analysis results" aria-live="polite">
@@ -303,7 +295,6 @@ export default function Analyzer() {
             <div className="analyzer-empty-state">
               <LoaderCircle className="analyzer-spinner" size={25} />
               <strong>Reviewing your resume</strong>
-              <p>This may take a moment.</p>
             </div>
           ) : result ? (
             <>
@@ -338,7 +329,6 @@ export default function Analyzer() {
             <div className="analyzer-empty-state">
               <CheckCircle2 size={25} />
               <strong>Your feedback will appear here</strong>
-              <p>Upload your resume or paste its text to receive an evidence-based review. Add a job description for a targeted comparison.</p>
             </div>
           )}
         </aside>

@@ -43,8 +43,8 @@ export default function BillingPage() {
   // Keep the public receiving numbers visible even if platform settings have
   // not yet been initialized in the database.
   const accounts = {
-    telebirr: { account_name: '', account_number: '+251922545447' },
-    cbe: { account_name: '', account_number: '1000591936666', branch: '' },
+    telebirr: { account_name: 'Mebrie Awoke', account_number: '+251922545447' },
+    cbe: { account_name: 'Mebrie Awoke', account_number: '1000591936666', branch: '' },
     ...(subscription?.payment_accounts || {}),
   }
   const account = accounts[method] || {}

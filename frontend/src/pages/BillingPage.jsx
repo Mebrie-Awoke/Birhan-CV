@@ -4,12 +4,6 @@ import { billingApi } from '../api/billing'
 import { accountApi } from '../api/account'
 import { getApiError } from '../utils/apiErrors'
 
-const usageItems = [['resume_export', 'PDF exports'], ['resume_analysis', 'Resume analyses'], ['job_match', 'Job matches'], ['cover_letter', 'Cover letters']]
-
-function UsageSummary({ usage, premium }) {
-  if (premium) return <div className="billing-usage-unlimited"><Sparkles size={17} /> Premium is active. Your resume and AI tools have no monthly usage caps.</div>
-  return <section className="billing-usage"><div className="billing-usage-heading"><div><span className="eyebrow">FREE PLAN USAGE</span><h2>Your current allowances</h2></div><span>Rolling 30-day limits</span></div><div className="billing-usage-grid">{usageItems.map(([key, label]) => { const item = usage?.[key] || { limit: key === 'resume_export' ? 1 : 2, used: 0, remaining: key === 'resume_export' ? 1 : 2 }; return <article className="billing-usage-item" key={key}><span>{label}</span><strong>{item.remaining} <small>of {item.limit} left</small></strong><div className="billing-usage-track"><i style={{ width: `${Math.min(100, (item.used / item.limit) * 100)}%` }} /></div>{item.resets_at && <small>Resets {new Date(item.resets_at).toLocaleDateString()}</small>}</article> })}</div></section>
-}
 
 export default function BillingPage() {
   const [subscription, setSubscription] = useState(null)
@@ -73,8 +67,6 @@ export default function BillingPage() {
         </form>
       </section>}
       <section className="billing-payment-history"><h2>Your payment requests</h2>{(subscription?.payment_requests || []).length ? <div className="billing-request-list">{subscription.payment_requests.map(item => <article key={item.id}><div><strong>{item.method_label} · ETB {item.amount}</strong><small>Reference: {item.transaction_reference} · {new Date(item.created_at).toLocaleString()}</small>{item.admin_note && <small>Admin note: {item.admin_note}</small>}</div><span className={'admin-status ' + (item.status === 'rejected' ? 'inactive' : 'active')}>{item.status}</span></article>)}</div> : <p>No payment requests submitted yet.</p>}</section>
-      <UsageSummary usage={subscription?.usage} premium={subscription?.premium_active} />
-      <p className="billing-renewal-note">Premium lasts 30 days after administrator approval and does not renew automatically. Keep your transaction receipt until the request is reviewed.</p>
     </>}
   </main>
 }

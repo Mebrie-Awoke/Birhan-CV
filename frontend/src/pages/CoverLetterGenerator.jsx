@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, Copy, FileText, LoaderCircle, RefreshCw, Save, Sparkles, Trash2 } from 'lucide-react'
+import { Check, Copy, FileText, LoaderCircle, RefreshCw, Save, FileText, Trash2 } from 'lucide-react'
 import { analyzerApi } from '../api/analyzer'
 import { getApiError } from '../utils/apiErrors'
 
@@ -96,14 +96,14 @@ export default function CoverLetterGenerator() {
       </header>
       <div className="cover-letter-layout">
         <form className="account-form-card cover-letter-form" onSubmit={generate}>
-          <div className="account-form-heading"><span className="account-section-icon"><Sparkles size={18} /></span><div><h2>Build your letter</h2><p>Create a focused letter using your experience and the role requirements.</p></div></div>
+          <div className="account-form-heading"><span className="account-section-icon"><FileText size={18} /></span><div><h2>Build your letter</h2><p>Create a focused letter using your experience and the role requirements.</p></div></div>
           <label className="field"><span>Resume details</span><textarea value={resumeText} onChange={(event) => setResumeText(event.target.value)} rows={10} maxLength={20000} placeholder="Include your experience, education, projects, and relevant skills." required /></label>
           <label className="field"><span>Target job description</span><textarea value={jobDescription} onChange={(event) => setJobDescription(event.target.value)} rows={8} maxLength={12000} placeholder="Paste the job description for your target role." required /></label>
           <label className="field"><span>Document title</span><input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={160} placeholder="e.g. Software Engineer Application" /></label>
           <label className="field"><span>Writing tone</span><select value={tone} onChange={(event) => setTone(event.target.value)}><option value="professional">Professional</option><option value="confident">Confident</option><option value="warm">Warm and personable</option></select></label>
           {error && <div className="form-error" role="alert">{error}</div>}
           {notice && <div className="success-notice" role="status"><Check size={14} /> {notice}</div>}
-          <button className="button button-primary" type="submit" disabled={loading || !resumeText.trim() || !jobDescription.trim()}>{loading ? <LoaderCircle className="spin" size={15} /> : <Sparkles size={15} />} {loading ? 'Writing your letter…' : 'Generate cover letter'}</button>
+          <button className="button button-primary" type="submit" disabled={loading || !resumeText.trim() || !jobDescription.trim()}>{loading ? <LoaderCircle className="spin" size={15} /> : <FileText size={15} />} {loading ? 'Writing your letter…' : 'Generate cover letter'}</button>
         </form>
         <section className="cover-letter-output">
           <div className="cover-letter-output-head"><div><span className="eyebrow">YOUR DRAFT</span><h2>{active?.title || 'Your draft'}</h2></div>{active && <div className="cover-letter-output-actions"><button className="button button-outline" type="button" onClick={copyLetter}><Copy size={14} /> Copy</button><button className="button button-primary" type="button" onClick={saveEdits} disabled={saving}>{saving ? <LoaderCircle className="spin" size={14} /> : <Save size={14} />} Save edits</button></div>}</div>

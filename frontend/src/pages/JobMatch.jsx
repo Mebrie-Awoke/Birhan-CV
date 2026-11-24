@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, BriefcaseBusiness, CheckCircle2, LoaderCircle, ScanSearch, Sparkles, Target } from 'lucide-react'
+import { ArrowRight, BriefcaseBusiness, CheckCircle2, LoaderCircle, ScanSearch, FileText, Target } from 'lucide-react'
 import { analyzerApi } from '../api/analyzer'
 import { getApiError } from '../utils/apiErrors'
 
@@ -41,7 +41,7 @@ export default function JobMatch() {
           <button className="button button-primary" type="submit" disabled={loading || !resumeText.trim() || !jobDescription.trim()}>{loading ? <LoaderCircle className="spin" size={15} /> : <ScanSearch size={15} />} {loading ? 'Comparing your resume…' : 'Find my job match'} <ArrowRight size={15} /></button>
         </form>
         <section className="job-match-results">
-          <div className="account-form-heading"><span className="account-section-icon"><Sparkles size={18} /></span><div><h2>Match results</h2><p>Evidence from the resume compared with the role requirements.</p></div></div>
+          <div className="account-form-heading"><span className="account-section-icon"><FileText size={18} /></span><div><h2>Match results</h2><p>Evidence from the resume compared with the role requirements.</p></div></div>
           {loading ? <div className="empty-state"><LoaderCircle className="spin" size={24} /><h2>Reviewing role fit…</h2><p>Comparing your resume with the job requirements.</p></div> : result ? <>
             <div className="job-match-score"><strong>{result.overall_score}<small>/100</small></strong><span>Resume alignment score</span></div>
             <p className="job-match-summary">{result.summary}</p>

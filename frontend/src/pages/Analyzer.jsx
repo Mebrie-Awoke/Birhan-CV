@@ -7,7 +7,7 @@ import {
   FileText,
   LoaderCircle,
   RefreshCw,
-  Sparkles,
+
   X,
 } from 'lucide-react'
 import { analyzerApi } from '../api/analyzer'
@@ -278,7 +278,7 @@ export default function Analyzer() {
             </div>
           )}
           <button className="button button-primary analyzer-submit" type="submit" disabled={!canAnalyze}>
-            {isLoading ? <LoaderCircle className="analyzer-spinner" size={16} /> : error ? <RefreshCw size={16} /> : <Sparkles size={16} />}
+            {isLoading ? <LoaderCircle className="analyzer-spinner" size={16} /> : error ? <RefreshCw size={16} /> : <CheckCircle2 size={16} />}
             {isLoading ? 'Analyzing resume...' : error ? 'Retry analysis' : result ? 'Analyze again' : 'Analyze resume'}
             {!isLoading && <ArrowRight size={15} />}
           </button>

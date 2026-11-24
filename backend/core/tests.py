@@ -5,6 +5,8 @@ from unittest.mock import patch
 
 class MongoBackendAPITests(APITestCase):
     def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
         self.mongo= mongomock.MongoClient(tz_aware=True)
         self.client_patch=patch("core.mongo.get_client",return_value=self.mongo)
         self.client_patch.start()
@@ -151,8 +153,9 @@ class MongoBackendAPITests(APITestCase):
         self.assertEqual(subscription["plan"], "premium")
         self.assertEqual(subscription["current_period_end"] - subscription["current_period_start"], timedelta(days=30))
         proof = self.client.get("/api/admin/payments/" + payment_id + "/proof/")
-        self.assertEqual(proof.status_code, 200)
-        self.assertEqual(proof["Content-Type"], "image/png")
+        self.assertEqual(proof.status_code, 404)
+        reviewed_payment = self.mongo["prospira_test"].payment_transactions.find_one({"_id": __import__("bson").ObjectId(payment_id)})
+        self.assertNotIn("proof_data", reviewed_payment)
         duplicate = self.client.patch("/api/admin/payments/" + payment_id + "/", {"decision": "approve"}, format="json")
         self.assertEqual(duplicate.status_code, 409)
 

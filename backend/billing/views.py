@@ -9,6 +9,7 @@ from rest_framework.response import Response
 from core.mongo import collections,get_client
 from billing.serializers import CheckoutRequestSerializer
 from billing.services import ChapaConfigurationError,ChapaProviderError,initialize_payment,new_transaction_reference,premium_amount,verify_payment
+from core.usage import usage_status
 
 class SubscriptionStatusView(APIView):
     permission_classes=[IsAuthenticated]
@@ -25,7 +26,7 @@ class SubscriptionStatusView(APIView):
         if sub.get("plan")=="premium" and not active:c.update_one({"user_id":request.user.id},{"$set":{"plan":"free","updated_at":now}})
         try:amount=premium_amount()
         except ChapaConfigurationError:amount=None
-        return Response({"plan":"premium" if active else "free","premium_active":bool(active),"current_period_end":sub.get("current_period_end"),"premium_amount_etb":str(amount) if amount else None,"checkout_available":bool(amount and os.getenv("CHAPA_SECRET_KEY") and os.getenv("SITE_URL") and os.getenv("FRONTEND_URL"))})
+        return Response({"plan":"premium" if active else "free","premium_active":bool(active),"current_period_end":sub.get("current_period_end"),"premium_amount_etb":str(amount) if amount else "500.00","checkout_available":bool(amount and os.getenv("CHAPA_SECRET_KEY") and os.getenv("SITE_URL") and os.getenv("FRONTEND_URL")),"usage":usage_status(request.user.id, now)})
 
 class PremiumCheckoutView(APIView):
     permission_classes=[IsAuthenticated]

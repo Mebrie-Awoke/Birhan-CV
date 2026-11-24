@@ -84,7 +84,7 @@ export default function AdminDashboard() {
   }
 
   const rows = data.results.filter(item => {
-    const haystack = [item.username, item.email, item.full_name, item.title, item.tx_ref, item.status, item.action].filter(Boolean).join(' ').toLowerCase()
+    const haystack = [item.username, item.email, item.full_name, item.title, item.tx_ref, item.transaction_reference, item.status, item.action].filter(Boolean).join(' ').toLowerCase()
     return haystack.includes(search.toLowerCase())
   })
 

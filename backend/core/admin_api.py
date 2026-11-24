@@ -110,7 +110,21 @@ class AdminCollectionAPIView(APIView):
             if decision == "reject" and not note: return Response({"admin_note": ["Provide a reason when rejecting a payment."]}, status=400)
             now = datetime.now(timezone.utc)
             new_status = "approved" if decision == "approve" else "rejected"
-            changed = collections()["payments"].update_one({"_id": payment_id, "status": "pending"}, {"$set": {"status": new_status, "admin_note": note, "reviewed_at": now, "reviewed_by": request.user.id, "reviewed_by_username": request.user.username}})
+            # Keep the payment record for history/auditing, but permanently remove the
+            # uploaded screenshot as soon as an administrator makes a decision.
+            changed = collections()["payments"].update_one(
+                {"_id": payment_id, "status": "pending"},
+                {
+                    "$set": {
+                        "status": new_status,
+                        "admin_note": note,
+                        "reviewed_at": now,
+                        "reviewed_by": request.user.id,
+                        "reviewed_by_username": request.user.username,
+                    },
+                    "$unset": {"proof_data": "", "proof_content_type": ""},
+                },
+            )
             if not changed.modified_count: return Response({"detail": "This payment was already reviewed by another administrator."}, status=409)
             if decision == "approve":
                 subscriptions = collections()["subscriptions"]

@@ -1316,3 +1316,39 @@ button, input, textarea, select { font-family: inherit; }
 .billing-usage-unlimited { display:flex; align-items:center; gap:10px; margin-top:24px; padding:16px 18px; border:1px solid #cce9df; border-radius:10px; color:#176b52; background:#f0fbf6; font-size:12px; font-weight:650; }
 @media(max-width:760px) { .billing-usage-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:420px) { .billing-usage-grid { grid-template-columns:1fr; } .billing-usage-heading { align-items:flex-start; flex-direction:column; } }
+
+/* Manual payment verification */
+.billing-manual-payment,.billing-payment-history{margin-top:22px;padding:22px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 4px 18px rgba(20,33,61,.035)}
+.billing-payment-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.billing-payment-heading h2,.billing-payment-history h2{margin:5px 0;color:var(--ink);font:800 18px Manrope,sans-serif}
+.billing-payment-heading p,.billing-payment-history>p{color:var(--muted);font-size:12px;line-height:1.6}
+.billing-payment-price{color:var(--blue);font:800 21px Manrope,sans-serif}
+.billing-method-switch{display:flex;gap:8px;margin:18px 0 12px}
+.billing-method-switch button{padding:9px 18px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.billing-method-switch button.selected{border-color:#9bb6ef;color:var(--blue);background:var(--blue-pale)}
+.billing-account-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:15px;border:1px solid var(--line);border-radius:9px;background:#f8faff}
+.billing-account-details small,.billing-account-details strong{display:block}
+.billing-account-details small{color:var(--muted);font-size:10px}
+.billing-account-details strong{margin-top:5px;overflow-wrap:anywhere;font-size:13px}
+.billing-account-details p{grid-column:1/-1;margin:0;color:var(--muted);font-size:12px}
+.billing-proof-form{display:grid;gap:14px;margin-top:18px}
+.billing-proof-form input[type=file]{width:100%;padding:10px;border:1px dashed var(--line-strong);border-radius:8px;background:#fbfcff;font-size:11px}
+.billing-proof-selected,.billing-pending-note{color:var(--muted);font-size:11px}
+.billing-pending-note{display:flex;align-items:center;gap:7px}
+.billing-request-list{display:grid;gap:0}
+.billing-request-list article{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:14px 0;border-bottom:1px solid var(--line)}
+.billing-request-list article:last-child{border-bottom:0}
+.billing-request-list strong,.billing-request-list small{display:block}
+.billing-request-list strong{font-size:12px}
+.billing-request-list small{margin-top:4px;color:var(--muted);font-size:10px}
+.admin-payment-accounts{margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:10px;background:#fbfcff}
+.admin-payment-accounts h3{margin:0;font:800 15px Manrope,sans-serif}
+.admin-payment-accounts p{color:var(--muted);font-size:11px}
+.admin-payment-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.admin-payment-fields label{display:grid;gap:6px;color:var(--ink-soft);font-size:11px;font-weight:650}
+.admin-payment-fields input{min-width:0;min-height:38px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:7px;background:#fff}
+.admin-proof-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:rgba(15,23,42,.72)}
+.admin-proof-dialog{max-width:min(900px,96vw);max-height:90vh;overflow:auto;padding:14px;border-radius:12px;background:#fff}
+.admin-proof-dialog>button{display:block;margin:0 0 12px auto;padding:7px 12px;border:1px solid var(--line);border-radius:7px;background:#fff;cursor:pointer}
+.admin-proof-dialog img{display:block;max-width:100%;max-height:76vh;object-fit:contain}
+@media(max-width:650px){.billing-account-details,.admin-payment-fields{grid-template-columns:1fr}.billing-payment-heading{flex-direction:column}.billing-manual-payment,.billing-payment-history{padding:17px}.billing-request-list article{align-items:flex-start;flex-direction:column}}

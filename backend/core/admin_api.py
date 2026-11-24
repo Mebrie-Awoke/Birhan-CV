@@ -206,3 +206,54 @@ class AdminCollectionAPIView(APIView):
             return Response({"detail": "Record not found."}, status=404)
         _audit(request.user, f"{section}.deleted", section, pk)
         return Response(status=204)
+
+
+class AdminUserBanAPIView(APIView):
+    """Ban or unban a registered account and revoke all existing sessions."""
+    permission_classes = [IsAdminUser]
+
+    def patch(self, request, pk):
+        if not ObjectId.is_valid(pk):
+            return Response({"detail": "Invalid user ID."}, status=400)
+        target_id = ObjectId(pk)
+        users = collections()["users"]
+        target = users.find_one({"_id": target_id})
+        if not target:
+            return Response({"detail": "User not found."}, status=404)
+        banned = request.data.get("banned")
+        if not isinstance(banned, bool):
+            return Response({"banned": ["Provide true or false."]}, status=400)
+        if target_id == ObjectId(request.user.id):
+            return Response({"detail": "You cannot ban your own administrator account."}, status=400)
+        if target.get("is_superuser") and not request.user.is_superuser:
+            return Response({"detail": "Only a superuser can ban another superuser."}, status=403)
+        reason = str(request.data.get("reason", "")).strip()[:500]
+        now = datetime.now(timezone.utc)
+        update = {"$set": {"is_banned": banned, "updated_at": now, "token_version": int(target.get("token_version", 0)) + 1}}
+        if banned:
+            update["$set"].update({"ban_reason": reason, "banned_at": now, "banned_by": request.user.id})
+        else:
+            update["$unset"] = {"ban_reason": "", "banned_at": "", "banned_by": ""}
+        users.update_one({"_id": target_id}, update)
+        _audit(request.user, "user.banned" if banned else "user.unbanned", "users", target_id, {"reason": reason})
+        return Response(_clean(users.find_one({"_id": target_id})))
+
+
+class AdminUserWorkAPIView(APIView):
+    """Delete generated work while preserving the account and billing history."""
+    permission_classes = [IsAdminUser]
+
+    def delete(self, request, pk):
+        if not ObjectId.is_valid(pk):
+            return Response({"detail": "Invalid user ID."}, status=400)
+        user_id = str(ObjectId(pk))
+        if not collections()["users"].find_one({"_id": ObjectId(pk)}):
+            return Response({"detail": "User not found."}, status=404)
+        c = collections()
+        deleted = {
+            "resumes": c["resumes"].delete_many({"user_id": user_id}).deleted_count,
+            "analyses": c["analyses"].delete_many({"user_id": user_id}).deleted_count,
+            "cover_letters": c["cover_letters"].delete_many({"user_id": user_id}).deleted_count,
+        }
+        _audit(request.user, "user.work_deleted", "users", user_id, deleted)
+        return Response({"user_id": user_id, "deleted": deleted})

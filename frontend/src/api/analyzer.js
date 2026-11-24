@@ -1,12 +1,13 @@
 import { api } from './client'
 
 export const analyzerApi = {
-  async analyze({ resume_text = '', resume_file = null, job_description = '', signal }) {
-    let payload = { resume_text, job_description }
+  async analyze({ resume_text = '', resume_file = null, job_description = '', mode = 'resume_analysis', signal }) {
+    let payload = { resume_text, job_description, mode }
     if (resume_file) {
       payload = new FormData()
       payload.append('resume_file', resume_file)
       payload.append('job_description', job_description)
+      payload.append('mode', mode)
     }
 
     const { data } = await api.post('/analyzer/analyze/', payload, { signal })

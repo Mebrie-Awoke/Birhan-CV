@@ -47,11 +47,11 @@ export const templates = [
 
 const sampleResume = {
   resume_title: 'Your next chapter',
-  full_name: 'Mebrie Awoke',
+  full_name: 'Jordan Morgan',
   professional_title: 'Senior Product Designer',
-  email: 'mebrie@example.com',
-  phone: '+251 900 000 000',
-  location: 'Addis Ababa, Ethiopia',
+  email: 'jordan@example.com',
+  phone: '+1 555 010 2400',
+  location: 'New York, NY',
   links: [{ label: 'Portfolio', url: 'portfolio.example.com' }],
   professional_summary: 'Product designer shaping thoughtful digital experiences and building high-performing teams.',
   experience_entries: [{ employer: 'Northstar Studio', role: 'Lead Product Designer', start_date: '2021', end_date: 'Present', description: 'Led product design across a portfolio of customer experiences.' }],

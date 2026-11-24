@@ -20,7 +20,6 @@ export default function AdminDashboard() {
   const [search, setSearch] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
   const [proofUrl, setProofUrl] = useState('')
   const [accountForm, setAccountForm] = useState({ telebirr_account_name: '', telebirr_account_number: '', cbe_account_name: '', cbe_account_number: '', cbe_branch: '' })
   const { isSuperuser } = useAuth()
@@ -38,28 +37,11 @@ export default function AdminDashboard() {
 
   useEffect(() => { load() }, [load])
 
-  async function toggleBan(user) {
-    const banned = !user.is_banned
-    let reason = ''
-    if (banned) {
-      reason = window.prompt(`Optional reason for banning ${user.username}:`) || ''
-      if (!window.confirm(`Ban ${user.username}? They will be signed out and blocked from logging in until unbanned.`)) return
-    } else if (!window.confirm(`Unban ${user.username} and restore login access?`)) return
+  async function toggleUser(user) {
     try {
-      await adminApi.banUser(user.id, { banned, reason })
-      setNotice(banned ? 'User banned. Existing sessions have been revoked.' : 'User unbanned.')
+      await adminApi.updateUser(user.id, { is_active: !user.is_active })
       await load()
     } catch (e) { setError(e.response?.data?.detail || 'Could not update this account.') }
-  }
-
-  async function deleteUserWork(user) {
-    if (!window.confirm(`Permanently delete all resumes, analyses, and cover letters belonging to ${user.username}? The account and payment history will remain. This cannot be undone.`)) return
-    try {
-      const result = await adminApi.deleteUserWork(user.id)
-      const removed = result.deleted || {}
-      setNotice(`Deleted ${removed.resumes || 0} resumes, ${removed.analyses || 0} analyses, and ${removed.cover_letters || 0} cover letters.`)
-      await load()
-    } catch (e) { setError(e.response?.data?.detail || 'Could not delete this user’s work.') }
   }
 
   async function updateSetting(key, value) {
@@ -112,7 +94,6 @@ export default function AdminDashboard() {
       <button className="button button-secondary" onClick={load} disabled={busy}><RefreshCw size={15} className={busy ? 'spin' : ''}/> Refresh</button>
     </header>
     {error && <div className="admin-error" role="alert"><AlertCircle size={17}/>{error}</div>}
-    {notice && <div className="success-notice" role="status">{notice}</div>}
     <section className="admin-metrics">
       <Metric label="Total users" value={overview?.users} icon={Users}/>
       <Metric label="Active users" value={overview?.active_users} icon={UserCheck}/>
@@ -131,8 +112,8 @@ export default function AdminDashboard() {
           {rows.map(item => <tr key={item.id || item.tx_ref}>
             <td><strong>{item.username || item.full_name || item.title || item.tx_ref || item.action || item.id}</strong><small>{item.email || item.target_type || item.plan || item.currency || ''}</small></td>
             <td>{section === 'payments' ? <div><strong>{item.method} · ETB {item.amount}</strong><small>Reference: {item.transaction_reference}</small><small>{item.email}</small><small>{item.created_at ? new Date(item.created_at).toLocaleString() : ''}</small></div> : item.created_at ? new Date(item.created_at).toLocaleString() : item.updated_at ? new Date(item.updated_at).toLocaleString() : item.overall_score != null ? `Score: ${item.overall_score}` : item.amount ? `${item.amount} ${item.currency || ''}` : '—'}</td>
-            <td><span className={`admin-status ${item.is_banned || item.is_active === false || item.status === 'failed' ? 'inactive' : 'active'}`}>{item.is_banned ? 'Banned' : item.is_active === false ? 'Disabled' : item.status || (item.is_staff ? 'Administrator' : item.plan || 'Active')}</span></td>
-            {section === 'users' && <td><div className="admin-actions"><button onClick={() => toggleBan(item)}>{item.is_banned ? 'Unban' : 'Ban user'}</button><button onClick={() => deleteUserWork(item)}>Delete user work</button>{isSuperuser && <button onClick={() => toggleAdmin(item)}>{item.is_staff ? 'Remove admin' : 'Make admin'}</button>}</div></td>}{section === 'subscriptions' && <td><div className="admin-actions"><button onClick={() => toggleSubscription(item)}>{item.plan === 'premium' ? 'Set free' : 'Grant premium'}</button></div></td>}{section === 'payments' && <td><div className="admin-actions">{item.proof_available && <button onClick={() => viewProof(item)}>View screenshot</button>}{item.method && item.status === 'pending' && <><button onClick={() => reviewPayment(item, 'approve')}>Approve</button><button onClick={() => reviewPayment(item, 'reject')}>Reject</button></>}</div></td>}{['resumes','analyses','cover-letters'].includes(section) && <td><div className="admin-actions"><button onClick={() => removeRecord(item)}>Delete</button></div></td>}
+            <td><span className={`admin-status ${item.is_active === false || item.status === 'failed' ? 'inactive' : 'active'}`}>{item.is_active === false ? 'Disabled' : item.status || (item.is_staff ? 'Administrator' : item.plan || 'Active')}</span></td>
+            {section === 'users' && <td><div className="admin-actions"><button onClick={() => toggleUser(item)}>{item.is_active ? 'Disable' : 'Enable'}</button>{isSuperuser && <button onClick={() => toggleAdmin(item)}>{item.is_staff ? 'Remove admin' : 'Make admin'}</button>}</div></td>}{section === 'subscriptions' && <td><div className="admin-actions"><button onClick={() => toggleSubscription(item)}>{item.plan === 'premium' ? 'Set free' : 'Grant premium'}</button></div></td>}{section === 'payments' && <td><div className="admin-actions">{item.proof_available && <button onClick={() => viewProof(item)}>View screenshot</button>}{item.method && item.status === 'pending' && <><button onClick={() => reviewPayment(item, 'approve')}>Approve</button><button onClick={() => reviewPayment(item, 'reject')}>Reject</button></>}</div></td>}{['resumes','analyses','cover-letters'].includes(section) && <td><div className="admin-actions"><button onClick={() => removeRecord(item)}>Delete</button></div></td>}
           </tr>)}
         </tbody></table></div>}
     </section>

@@ -4,8 +4,6 @@ export const adminApi = {
   overview: async () => (await api.get('/admin/overview/')).data,
   list: async (section, params = {}) => (await api.get(`/admin/${section}/`, { params })).data,
   updateUser: async (id, payload) => (await api.patch(`/admin/users/${id}/`, payload)).data,
-  banUser: async (id, payload) => (await api.patch(`/admin/users/${id}/ban/`, payload)).data,
-  deleteUserWork: async (id) => (await api.delete(`/admin/users/${id}/work/`)).data,
   updateSubscription: async (id, payload) => (await api.patch(`/admin/subscriptions/${id}/`, payload)).data,
   reviewPayment: async (id, payload) => (await api.patch(`/admin/payments/${id}/`, payload)).data,
   getPaymentProof: async (id) => (await api.get(`/admin/payments/${id}/proof/`, { responseType: "blob" })).data,

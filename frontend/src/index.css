@@ -1299,3 +1299,20 @@ button, input, textarea, select { font-family: inherit; }
   .dashboard-empty-state { grid-template-columns: 42px minmax(0,1fr); padding: 17px; }
   .empty-resume-preview { display: none; }
 }
+
+
+/* Plan allowance overview */
+.billing-usage { margin-top: 24px; padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 4px 18px rgba(20,33,61,.035); }
+.billing-usage-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:16px; }
+.billing-usage-heading h2 { margin:5px 0 0; color:var(--ink); font:800 17px Manrope,sans-serif; }
+.billing-usage-heading > span { color:var(--muted); font-size:10px; }
+.billing-usage-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:11px; }
+.billing-usage-item { min-width:0; padding:13px; border:1px solid var(--line); border-radius:9px; background:#fbfcff; }
+.billing-usage-item > span,.billing-usage-item > small { display:block; color:var(--muted); font-size:10px; }
+.billing-usage-item > strong { display:block; margin:8px 0; color:var(--ink); font:800 19px Manrope,sans-serif; }
+.billing-usage-item > strong small { color:var(--muted); font:500 10px inherit; }
+.billing-usage-track { height:5px; overflow:hidden; margin-bottom:8px; border-radius:9px; background:#e9eef6; }
+.billing-usage-track i { display:block; height:100%; border-radius:9px; background:#2b61d8; }
+.billing-usage-unlimited { display:flex; align-items:center; gap:10px; margin-top:24px; padding:16px 18px; border:1px solid #cce9df; border-radius:10px; color:#176b52; background:#f0fbf6; font-size:12px; font-weight:650; }
+@media(max-width:760px) { .billing-usage-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:420px) { .billing-usage-grid { grid-template-columns:1fr; } .billing-usage-heading { align-items:flex-start; flex-direction:column; } }

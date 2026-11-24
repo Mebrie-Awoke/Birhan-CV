@@ -75,7 +75,7 @@ describe('Analyzer', () => {
 
     expect(analyzerApi.analyze).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('button', { name: /Analyzing resume/ }).disabled).toBe(true)
-    expect(screen.getByText('Your submitted resume is being extracted and analyzed. This may take up to a minute.')).toBeTruthy()
+    expect(screen.getByText('Reviewing your resume')).toBeTruthy()
   })
 
   it('shows backend field validation errors', async () => {

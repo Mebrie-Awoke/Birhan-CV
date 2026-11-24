@@ -1,26 +1,56 @@
-import { ArrowRight, BriefcaseBusiness, FileText, Sparkles, UsersRound } from 'lucide-react'
+import { ArrowRight, CheckCircle2, FileText, Plus, ScanSearch, Sparkles, Target } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
 import ResumeCollection from '../components/resumes/ResumeCollection'
 
 export default function Dashboard() {
+  const { username } = useAuth()
+  const displayName = username?.trim() || 'there'
+
   return (
     <div className="dashboard-page">
-      <section className="hero-banner">
-        <div className="hero-copy">
-          <span className="hero-kicker"><Sparkles size={14} /> CAREER MOMENTUM STARTS HERE</span>
-          <h1>Welcome to <span>Prospira</span></h1>
-          <p>Create, manage, and showcase your professional resume with ease. Take the next step in your career journey.</p>
-          <Link to="/templates" className="button button-primary hero-button">Create your resume <ArrowRight size={16} /></Link>
+      <header className="dashboard-welcome">
+        <div>
+          <span className="eyebrow">PERSONAL CAREER WORKSPACE</span>
+          <h1>Welcome back, <span>{displayName}</span></h1>
+          <p>Your next opportunity starts with a clear story. Keep your career materials ready and up to date.</p>
         </div>
-        <div className="hero-visual">
-          <img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1100&q=85" alt="Professional reviewing career documents at a desk" />
-          <div className="hero-float-card"><span className="float-icon"><FileText size={19} /></span><span><strong>Make your next move</strong><small>One clear story at a time</small></span><Sparkles size={15} /></div>
-          <span className="hero-orbit orbit-one" /><span className="hero-orbit orbit-two" />
+        <Link to="/templates" className="button button-primary"><Plus size={17} /> Create resume <ArrowRight size={15} /></Link>
+      </header>
+
+      <section className="dashboard-hero">
+        <div className="dashboard-hero-copy">
+          <span className="dashboard-hero-kicker"><Sparkles size={14} /> YOUR NEXT STEP STARTS HERE</span>
+          <h2>Turn your experience into your next opportunity.</h2>
+          <p>Create a polished resume, get focused feedback, and prepare for the roles you want.</p>
+          <div className="dashboard-hero-actions">
+            <Link to="/templates" className="button button-primary">Build a resume <ArrowRight size={15} /></Link>
+            <Link to="/resumes" className="dashboard-text-link">View my resumes</Link>
+          </div>
+          <div className="dashboard-trust-line"><CheckCircle2 size={14} /> Your workspace is private and personal</div>
         </div>
-        <div className="hero-ribbon"><BriefcaseBusiness size={14} /> BUILD <span>•</span> APPLY <span>•</span> GROW</div>
+        <div className="dashboard-resume-art" aria-hidden="true">
+          <div className="dashboard-art-glow" />
+          <div className="dashboard-art-sheet">
+            <div className="dashboard-art-top"><span /><span /><span /></div>
+            <div className="dashboard-art-profile"><i /><div><b /><small /></div></div>
+            <div className="dashboard-art-line dashboard-art-line-wide" />
+            <div className="dashboard-art-line" />
+            <div className="dashboard-art-section"><b /><span /><span /><span /></div>
+            <div className="dashboard-art-section dashboard-art-section-short"><b /><span /><span /></div>
+            <div className="dashboard-art-badge"><FileText size={15} /> RESUME</div>
+          </div>
+          <span className="dashboard-art-spark dashboard-art-spark-one"><Sparkles size={19} /></span>
+          <span className="dashboard-art-spark dashboard-art-spark-two"><CheckCircle2 size={17} /></span>
+        </div>
       </section>
 
-      <div className="dashboard-intro"><div><span className="eyebrow">YOUR WORKSPACE</span><h2>Make your experience visible.</h2></div><div className="workspace-stat"><span><UsersRound size={17} /></span><small>Personal workspace<strong>Private</strong></small></div></div>
+      <section className="dashboard-tools" aria-label="Career tools">
+        <Link to="/analyzer" className="dashboard-tool-card"><span className="dashboard-tool-icon"><ScanSearch size={19} /></span><span><strong>Resume analyzer</strong><small>Get actionable feedback</small></span><ArrowRight size={16} /></Link>
+        <Link to="/job-match" className="dashboard-tool-card"><span className="dashboard-tool-icon dashboard-tool-icon-violet"><Target size={19} /></span><span><strong>Job match</strong><small>Compare your resume to a role</small></span><ArrowRight size={16} /></Link>
+        <Link to="/cover-letter" className="dashboard-tool-card"><span className="dashboard-tool-icon dashboard-tool-icon-amber"><FileText size={19} /></span><span><strong>Cover letter</strong><small>Prepare a tailored application</small></span><ArrowRight size={16} /></Link>
+      </section>
+
       <ResumeCollection dashboard />
     </div>
   )

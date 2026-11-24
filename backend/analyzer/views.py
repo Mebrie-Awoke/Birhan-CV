@@ -5,6 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from core.mongo import collections, feature_enabled
+from core.usage import consume_free_allowance
 from analyzer.throttles import SubscriptionAwareAIThrottle
 from analyzer.serializers import ResumeAnalysisRequestSerializer,ResumeAnalysisResponseSerializer
 from analyzer.history_serializers import CoverLetterRequestSerializer
@@ -25,10 +26,18 @@ class ResumeAnalysisView(APIView):
         out=ResumeAnalysisResponseSerializer(data=result)
         try:out.is_valid(raise_exception=True)
         except serializers.ValidationError:return Response({"detail":"The analysis provider returned an invalid result."},status=502)
+        mode = request.data.get("mode", "resume_analysis")
+        feature = "job_match" if mode == "job_match" else "resume_analysis"
+        if mode not in {"resume_analysis", "job_match"}:
+            return Response({"detail": "Invalid analysis mode."}, status=400)
+        allowed, quota = consume_free_allowance(request.user.id, feature)
+        if not allowed:
+            label = "job matches" if feature == "job_match" else "resume analyses"
+            return Response({"detail": f"You have used your 2 free {label} for this 30-day period.", "usage": quota}, status=429)
         now=datetime.now(timezone.utc)
         doc={"user_id":request.user.id,"overall_score":out.validated_data["overall_score"],"summary":out.validated_data["summary"],"result":out.data,"created_at":now}
         saved=collections()["analyses"].insert_one(doc)
-        payload=dict(out.data);payload.update({"id":str(saved.inserted_id),"created_at":now})
+        payload=dict(out.data);payload.update({"id":str(saved.inserted_id),"created_at":now,"usage":quota})
         return Response(payload)
 
 class ResumeAnalysisHistoryListView(APIView):
@@ -59,6 +68,9 @@ class CoverLetterGenerateView(APIView):
         except AnalyzerConfigurationError as e:return Response({"detail":str(e)},status=503)
         except AnalyzerRateLimitError as e:return Response({"detail":str(e)},status=429)
         except (AnalyzerProviderError,AnalyzerResponseError) as e:return Response({"detail":str(e)},status=502)
+        allowed, quota = consume_free_allowance(request.user.id, "cover_letter")
+        if not allowed:
+            return Response({"detail": "You have used your 2 free cover-letter generations for this 30-day period.", "usage": quota}, status=429)
         now=datetime.now(timezone.utc);doc={"user_id":request.user.id,"title":v.get("title","").strip() or "Cover letter","content":content,"created_at":now,"updated_at":now}
         r=collections()["cover_letters"].insert_one(doc)
         return Response({"id":str(r.inserted_id),"title":doc["title"],"content":content,"created_at":now,"updated_at":now},status=201)

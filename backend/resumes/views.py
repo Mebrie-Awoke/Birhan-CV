@@ -11,6 +11,7 @@ from rest_framework.permissions import AllowAny,IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from core.mongo import collections
+from core.usage import consume_free_allowance, is_premium
 from .serializers import ResumeSerializer
 
 def _oid(value):
@@ -95,6 +96,14 @@ class ResumePDFAPIView(APIView):
         resume=SimpleNamespace(**values)
         from .pdf import build_resume_pdf
         content,filename=build_resume_pdf(resume)
+        if not is_premium(request.user.id):
+            allowed, quota = consume_free_allowance(request.user.id, "resume_export")
+            if not allowed:
+                reset = quota.get("resets_at")
+                message = "Your free PDF export has been used. Your next export is available in 30 days."
+                if reset:
+                    message = f"Your next free PDF export is available on {reset.strftime('%b %d, %Y')}."
+                return Response({"detail": message, "usage": quota}, status=429)
         response=HttpResponse(content,content_type="application/pdf")
         response["Content-Disposition"]=f'attachment; filename="{filename}"';response["Cache-Control"]="private, no-store"
         return response

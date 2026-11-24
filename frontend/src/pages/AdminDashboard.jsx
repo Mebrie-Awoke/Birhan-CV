@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Activity, CreditCard, FileText, RefreshCw, ShieldCheck, Sparkles, Users, UserCheck, Search, AlertCircle } from 'lucide-react'
+import { Activity, CreditCard, FileText, RefreshCw, ShieldCheck, Users, UserCheck, Search, AlertCircle } from 'lucide-react'
 import { adminApi } from '../api/admin'
 import { useAuth } from '../auth/AuthContext'
 
@@ -117,7 +117,7 @@ export default function AdminDashboard() {
       <Metric label="Total users" value={overview?.users} icon={Users}/>
       <Metric label="Active users" value={overview?.active_users} icon={UserCheck}/>
       <Metric label="Resumes" value={overview?.resumes} icon={FileText}/>
-      <Metric label="AI analyses" value={overview?.analyses} icon={Sparkles}/>
+      <Metric label="AI analyses" value={overview?.analyses} icon={Activity}/>
       <Metric label="Premium plans" value={overview?.premium_subscriptions} icon={CreditCard}/>
       <Metric label="Successful payments" value={overview?.successful_payments} icon={ShieldCheck}/>
     </section>

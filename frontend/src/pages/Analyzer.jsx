@@ -188,7 +188,7 @@ export default function Analyzer() {
 
       <div className="analyzer-privacy-note">
         <AlertCircle size={17} />
-        <span>Your resume is processed temporarily for analysis. Contact details are redacted before text is sent to Groq. We save only the generated feedback in your private analysis history—not your uploaded file, resume text, or job description.</span>
+        <span>Your resume is used to generate tailored feedback. Only the analysis results are saved to your account.</span>
       </div>
 
       <div className="analyzer-layout">
@@ -295,7 +295,7 @@ export default function Analyzer() {
             <span className="analyzer-card-icon analyzer-card-icon-score"><BrainCircuit size={17} /></span>
             <span>
               <strong>Analysis results</strong>
-              <small>Feedback grounded in the submitted text</small>
+              <small>Personalized feedback based on your resume</small>
             </span>
           </div>
 
@@ -303,7 +303,7 @@ export default function Analyzer() {
             <div className="analyzer-empty-state">
               <LoaderCircle className="analyzer-spinner" size={25} />
               <strong>Reviewing your resume</strong>
-              <p>Your submitted resume is being extracted and analyzed. This may take up to a minute.</p>
+              <p>This may take a moment.</p>
             </div>
           ) : result ? (
             <>

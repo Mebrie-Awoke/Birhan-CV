@@ -64,7 +64,7 @@ export default function ResumeCollection({ dashboard = false }) {
       {loading ? <div className="state-panel"><LoaderCircle className="spin" size={22} /><span>Loading resumes…</span></div> : error ? (
         <div className="state-panel state-error" role="alert"><AlertCircle size={21} /><div><strong>We couldn't complete that request</strong><span>{error}</span></div><button className="button button-quiet" onClick={loadResumes}>Try again</button></div>
       ) : resumes.length === 0 ? (
-        <div className="empty-state"><span className="empty-icon"><FilePlus2 size={23} /></span><h3>Your next resume starts here</h3><p>Choose a professional template and build your first resume.</p><Link to="/templates" className="button button-primary"><FilePlus2 size={16} /> Create a resume</Link></div>
+        <div className={dashboard ? "empty-state dashboard-empty-state" : "empty-state"}><span className="empty-icon"><FilePlus2 size={23} /></span><div><h3>{dashboard ? "Start building your career library" : "Your resume library is empty"}</h3><p>{dashboard ? "Create your first resume to keep your experience organized and ready for your next opportunity." : "Choose a professional template and build your first resume."}</p><Link to="/templates" className="button button-primary"><FilePlus2 size={16} /> Create a resume</Link></div><div className="empty-resume-preview" aria-hidden="true"><span /><b /><i /><i /><i /><b /><i /><i /></div></div>
       ) : matchingResumes.length === 0 ? (
         <div className="empty-state compact-empty"><span className="empty-icon"><Search size={22} /></span><h3>No matches found</h3><p>Try a different name, email, or skill.</p></div>
       ) : (

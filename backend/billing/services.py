@@ -14,16 +14,8 @@ class ChapaProviderError(Exception):
 
 
 def premium_amount():
-    raw = os.getenv("CHAPA_PREMIUM_AMOUNT_ETB", "500").strip()
-    if not raw:
-        return None
-    try:
-        amount = Decimal(raw).quantize(Decimal("0.01"))
-    except InvalidOperation as error:
-        raise ChapaConfigurationError("The premium subscription price is not configured correctly.") from error
-    if amount <= 0:
-        raise ChapaConfigurationError("The premium subscription price must be greater than zero.")
-    return amount
+    """The published Prospira Premium price in Ethiopian birr."""
+    return Decimal("500.00")
 
 
 def initialize_payment(*, user, first_name, last_name, email, amount, tx_ref):

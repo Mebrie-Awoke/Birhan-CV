@@ -147,9 +147,9 @@ Create the first administrator from the backend environment after configuring Mo
 
 ```powershell
 cd backend
-py manage.py create_admin --username your-admin-username --email you@example.com
+py manage.py create_admin --username Mebrie --email mebrieawoke941@gmail.com --first-name Mebrie --last-name Awoke
 ```
 
-The command prompts for a password (minimum 14 characters) without echoing it. Existing accounts can be promoted by matching both the username and email. Do not create administrator accounts by editing the database manually.
+The command securely prompts for a password twice (minimum 14 characters; input is not echoed). It also sets the administrator's display name. Existing accounts can be promoted only when both the username and email match; doing so revokes existing sessions. Do not create administrator accounts by editing the database manually.
 
 Administrators can use the protected `/admin` workspace to review users, resumes, AI analyses, cover letters, subscriptions, payment records, and audit history; enable/disable accounts; and manage registration and AI feature flags. Only a superuser can grant or revoke administrator access. Manual payment proofs are visible only to administrators. Approval is recorded in the audit log and grants Premium for 30 days; screenshot submission alone never grants access.

@@ -16,6 +16,7 @@ export default function BillingPage() {
   const [method, setMethod] = useState('telebirr')
   const [reference, setReference] = useState('')
   const [proof, setProof] = useState(null)
+  const [proofInputKey, setProofInputKey] = useState(0)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -39,7 +40,7 @@ export default function BillingPage() {
       const result = await billingApi.submitManualPayment(form)
       setNotice(result.detail || 'Payment proof submitted for administrator review.')
       setReference(''); setProof(null)
-      event.currentTarget.reset()
+      setProofInputKey(value => value + 1)
       await load()
     } catch (e) { setError(getApiError(e)) }
     finally { setSubmitting(false) }
@@ -65,7 +66,7 @@ export default function BillingPage() {
         <div className="billing-account-details">{account.account_number ? <><div><small>Account name</small><strong>{account.account_name || 'Not provided'}</strong></div><div><small>{method === 'telebirr' ? 'Telebirr number' : 'CBE account number'}</small><strong>{account.account_number}</strong></div>{method === 'cbe' && account.branch && <div><small>Branch</small><strong>{account.branch}</strong></div>}</> : <p>Payment account details have not been configured yet. Please check back later.</p>}</div>
         <form className="billing-proof-form" onSubmit={submit}>
           <label className="field"><span>Transaction reference / receipt number</span><input value={reference} onChange={e => setReference(e.target.value)} maxLength={120} required placeholder="Enter the transaction ID shown in your receipt" /></label>
-          <label className="field"><span>Payment screenshot (JPG, PNG or WebP; max 4 MB)</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setProof(e.target.files?.[0] || null)} required /></label>
+          <label className="field"><span>Payment screenshot (JPG, PNG or WebP; max 4 MB)</span><input key={proofInputKey} type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setProof(e.target.files?.[0] || null)} required /></label>
           {proof && <small className="billing-proof-selected">{proof.name} · {(proof.size / 1024 / 1024).toFixed(2)} MB</small>}
           <button className="button button-primary" type="submit" disabled={submitting || !account.account_number || pending}>{submitting ? <LoaderCircle className="spin" size={15} /> : <Upload size={15} />}{submitting ? 'Submitting proof…' : 'Submit payment for verification'}</button>
           {pending && <p className="billing-pending-note"><Clock3 size={15} /> You already have a payment awaiting review. Please wait for the administrator's decision.</p>}

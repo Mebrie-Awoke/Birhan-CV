@@ -29,6 +29,7 @@ def ensure_indexes():
     c["subscriptions"].create_index([("user_id",ASCENDING)],unique=True,name="subscriptions_user_unique")
     c["payments"].create_index([("tx_ref",ASCENDING)],unique=True,name="payments_tx_ref_unique")
     c["payments"].create_index([("user_id",ASCENDING),("created_at",DESCENDING)],name="payments_owner_created")
+    c["payments"].create_index([("transaction_reference_normalized",ASCENDING)],unique=True,sparse=True,name="payments_manual_reference_unique")
     c["usage"].create_index([("user_id",ASCENDING),("feature",ASCENDING)],unique=True,name="usage_owner_feature_unique")
 
 def ping():

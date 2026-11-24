@@ -20,4 +20,4 @@ COPY --from=frontend-build /app/frontend/dist/ ./frontend_dist/
 RUN mkdir -p /app/backend/media /app/backend/staticfiles && useradd --system --create-home app && chown -R app:app /app/backend
 USER app
 EXPOSE 8000
-CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 1 --threads 4 --timeout 60 --graceful-timeout 30 --access-logfile - --error-logfile - --max-requests 1000 --max-requests-jitter 100 config.wsgi:application"]
+CMD ["sh", "-c", "if [ -n \"$PROSPIRA_BOOTSTRAP_ADMIN_USERNAME\" ] || [ -n \"$PROSPIRA_BOOTSTRAP_ADMIN_EMAIL\" ] || [ -n \"$PROSPIRA_BOOTSTRAP_ADMIN_PASSWORD\" ]; then python manage.py bootstrap_admin || exit 1; unset PROSPIRA_BOOTSTRAP_ADMIN_USERNAME PROSPIRA_BOOTSTRAP_ADMIN_EMAIL PROSPIRA_BOOTSTRAP_ADMIN_PASSWORD; fi; exec gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 1 --threads 4 --timeout 60 --graceful-timeout 30 --access-logfile - --error-logfile - --max-requests 1000 --max-requests-jitter 100 config.wsgi:application"]

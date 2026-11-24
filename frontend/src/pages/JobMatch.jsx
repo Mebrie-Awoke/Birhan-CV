@@ -31,7 +31,6 @@ export default function JobMatch() {
   return (
     <main className="job-match-page">
       <header className="page-title-row"><span className="page-icon"><Target size={20} /></span><div><span className="eyebrow">CAREER DEVELOPMENT</span><h1>Job match</h1><p>See how clearly your resume supports a specific job's requirements.</p></div></header>
-      <div className="job-match-disclaimer">This is an evidence-based text comparison, not a prediction of hiring success. Skills not found in the resume text may still be skills you have.</div>
       <div className="job-match-layout">
         <form className="account-form-card" onSubmit={compare}>
           <div className="account-form-heading"><span className="account-section-icon"><BriefcaseBusiness size={18} /></span><div><h2>Compare your experience</h2><p>Use the same resume text you would submit to an employer.</p></div></div>

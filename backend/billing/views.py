@@ -24,8 +24,8 @@ PAYMENT_METHODS = {"telebirr": "Telebirr", "cbe": "CBE"}
 def _public_payment_accounts():
     settings = collections()["system_settings"].find_one({"_id": "platform"}) or {}
     return {
-        "telebirr": {"account_name": settings.get("telebirr_account_name", ""), "account_number": settings.get("telebirr_account_number") or "+251922545447"},
-        "cbe": {"account_name": settings.get("cbe_account_name", ""), "account_number": settings.get("cbe_account_number") or "1000591936666", "branch": settings.get("cbe_branch", "")},
+        "telebirr": {"account_name": settings.get("telebirr_account_name") or "Mebrie Awoke", "account_number": settings.get("telebirr_account_number") or "+251922545447"},
+        "cbe": {"account_name": settings.get("cbe_account_name") or "Mebrie Awoke", "account_number": settings.get("cbe_account_number") or "1000591936666", "branch": settings.get("cbe_branch", "")},
     }
 
 

@@ -5,7 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from core.mongo import collections, feature_enabled
-from core.usage import consume_free_allowance
+from core.usage import check_free_allowance, consume_free_allowance
 from analyzer.throttles import SubscriptionAwareAIThrottle
 from analyzer.serializers import ResumeAnalysisRequestSerializer,ResumeAnalysisResponseSerializer
 from analyzer.history_serializers import CoverLetterRequestSerializer
@@ -16,6 +16,14 @@ class ResumeAnalysisView(APIView):
     def post(self,request):
         if not feature_enabled("ai_enabled", True): return Response({"detail":"AI features are temporarily disabled."}, status=503)
         s=ResumeAnalysisRequestSerializer(data=request.data);s.is_valid(raise_exception=True);v=s.validated_data
+        mode = request.data.get("mode", "resume_analysis")
+        if mode not in {"resume_analysis", "job_match"}:
+            return Response({"detail": "Invalid analysis mode."}, status=400)
+        feature = "job_match" if mode == "job_match" else "resume_analysis"
+        available, quota = check_free_allowance(request.user.id, feature)
+        if not available:
+            label = "job matches" if feature == "job_match" else "resume analyses"
+            return Response({"detail": f"You have used your 2 free {label} for this 30-day period.", "usage": quota}, status=429)
         try:
             resume_text=extract_resume_text(v["resume_file"]) if v.get("resume_file") else v["resume_text"]
             result=analyze_resume(resume_text=resume_text,job_description=v.get("job_description",""))
@@ -26,10 +34,6 @@ class ResumeAnalysisView(APIView):
         out=ResumeAnalysisResponseSerializer(data=result)
         try:out.is_valid(raise_exception=True)
         except serializers.ValidationError:return Response({"detail":"The analysis provider returned an invalid result."},status=502)
-        mode = request.data.get("mode", "resume_analysis")
-        feature = "job_match" if mode == "job_match" else "resume_analysis"
-        if mode not in {"resume_analysis", "job_match"}:
-            return Response({"detail": "Invalid analysis mode."}, status=400)
         allowed, quota = consume_free_allowance(request.user.id, feature)
         if not allowed:
             label = "job matches" if feature == "job_match" else "resume analyses"
@@ -64,6 +68,9 @@ class CoverLetterGenerateView(APIView):
     def post(self,request):
         if not feature_enabled("ai_enabled", True): return Response({"detail":"AI features are temporarily disabled."}, status=503)
         s=CoverLetterRequestSerializer(data=request.data);s.is_valid(raise_exception=True);v=s.validated_data
+        available, quota = check_free_allowance(request.user.id, "cover_letter")
+        if not available:
+            return Response({"detail": "You have used your 2 free cover-letter generations for this 30-day period.", "usage": quota}, status=429)
         try:content=generate_cover_letter(resume_text=v["resume_text"],job_description=v["job_description"],tone=v["tone"])
         except AnalyzerConfigurationError as e:return Response({"detail":str(e)},status=503)
         except AnalyzerRateLimitError as e:return Response({"detail":str(e)},status=429)

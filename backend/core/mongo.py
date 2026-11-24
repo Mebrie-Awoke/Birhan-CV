@@ -17,7 +17,7 @@ def get_db():
 
 def collections():
     db=get_db()
-    return {"users":db.users,"resumes":db.resumes,"analyses":db.resume_analyses,"cover_letters":db.cover_letters,"subscriptions":db.subscriptions,"payments":db.payment_transactions,"audit_logs":db.audit_logs,"system_settings":db.system_settings}
+    return {"users":db.users,"resumes":db.resumes,"analyses":db.resume_analyses,"cover_letters":db.cover_letters,"subscriptions":db.subscriptions,"payments":db.payment_transactions,"audit_logs":db.audit_logs,"system_settings":db.system_settings,"usage":db.usage}
 
 def ensure_indexes():
     c=collections()

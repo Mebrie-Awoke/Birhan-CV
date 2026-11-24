@@ -74,8 +74,13 @@ def _date_range(entry):
     return " – ".join(str(entry.get(key, "")).strip() for key in ("start_date", "end_date") if entry.get(key))
 
 
-def _build_styles(primary, regular_font, bold_font):
+def _build_styles(primary, regular_font, bold_font, template="classic"):
     base = getSampleStyleSheet()
+    serif_templates = {"modern-serif", "editorial", "signature"}
+    if template in serif_templates:
+        regular_font, bold_font = "Times-Roman", "Times-Bold"
+    section_size = 10.5 if template in {"executive", "modern-serif", "editorial"} else 9.5 if template == "compact" else 10
+    section_before = 13 if template in {"executive", "modern-serif", "editorial"} else 8 if template == "compact" else 10
     return {
         "name": ParagraphStyle(
             "ResumeName", parent=base["Title"], fontName=bold_font, fontSize=21,
@@ -156,7 +161,7 @@ def _add_entry(story, heading, date_text, description, styles):
 def build_resume_pdf(resume):
     regular_font, bold_font = _register_fonts()
     primary = TEMPLATE_COLORS.get(resume.template_identifier, TEMPLATE_COLORS["classic"])
-    styles = _build_styles(primary, regular_font, bold_font)
+    styles = _build_styles(primary, regular_font, bold_font, getattr(resume, "template_identifier", "classic"))
     buffer = BytesIO()
     document = SimpleDocTemplate(
         buffer,

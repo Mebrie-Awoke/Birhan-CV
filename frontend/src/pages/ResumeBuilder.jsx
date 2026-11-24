@@ -108,7 +108,7 @@ export default function ResumeBuilder() {
   const [photoRemoved, setPhotoRemoved] = useState(false)
   const [premiumActive, setPremiumActive] = useState(false)
 
-  useEffect(() => { billingApi.getSubscription().then(data => setPremiumActive(Boolean(data.premium_active))).catch(() => {}) }, [])
+  useEffect(() => { billingApi.getSubscription().then(data => { const active = Boolean(data.premium_active); setPremiumActive(active); if (!active && !id && premiumTemplates.includes(selectedTemplate)) setResume(current => ({ ...current, template_identifier: 'classic' })) }).catch(() => {}) }, [])
 
   useEffect(() => {
     if (!id) return

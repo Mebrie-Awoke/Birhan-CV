@@ -14,7 +14,7 @@ class MongoJWTAuthentication(BaseAuthentication):
         try:
             token=AccessToken(parts[1]);uid=str(token["user_id"])
             if not ObjectId.is_valid(uid):raise ValueError("invalid id")
-            doc=collections()["users"].find_one({"_id":ObjectId(uid),"is_active":True,"is_banned":{"$ne":True}})
+            doc=collections()["users"].find_one({"_id":ObjectId(uid),"is_active":True})
             if not doc:raise AuthenticationFailed("The account for this token no longer exists.")
             user=MongoUser(doc)
             if int(token.get("token_version",0))!=user.token_version:raise AuthenticationFailed("This session has expired. Sign in again.")

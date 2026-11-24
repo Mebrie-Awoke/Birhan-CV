@@ -11,7 +11,7 @@ from core.mongo import ping,collections,ensure_indexes,feature_enabled
 from core.principals import MongoUser
 from core.tokens import issue_tokens
 from resumes.views import ResumePhotoFileAPIView
-from core.admin_api import AdminOverviewAPIView,AdminCollectionAPIView,AdminUserBanAPIView,AdminUserWorkAPIView
+from core.admin_api import AdminOverviewAPIView,AdminCollectionAPIView
 from billing.views import PaymentProofView
 import re
 
@@ -34,7 +34,7 @@ class RegisterView(APIView):
         if not isinstance(password,str) or len(password)<8 or len(password)>128:return Response({"password":["Password must contain 8–128 characters."]},status=400)
         if password.lower() in {"password","password123","12345678","qwerty123"}:return Response({"password":["Choose a less common password."]},status=400)
         ensure_indexes()
-        doc={"username":username,"username_normalized":username.casefold(),"email":email,"email_normalized":email,"first_name":"","last_name":"","password":make_password(password),"token_version":0,"is_active":True,"is_banned":False,"is_staff":False,"is_superuser":False}
+        doc={"username":username,"username_normalized":username.casefold(),"email":email,"email_normalized":email,"first_name":"","last_name":"","password":make_password(password),"token_version":0,"is_active":True,"is_staff":False,"is_superuser":False}
         try:r=collections()["users"].insert_one(doc)
         except Exception as exc:
             if getattr(exc,"code",None)==11000:
@@ -49,7 +49,7 @@ class TokenView(APIView):
     def post(self,request):
         identity=str(request.data.get("username","")).strip().casefold();password=request.data.get("password","")
         if not isinstance(password,str):password=""
-        doc=collections()["users"].find_one({"$or":[{"username_normalized":identity},{"email_normalized":identity}],"is_active":True,"is_banned":{"$ne":True}})
+        doc=collections()["users"].find_one({"$or":[{"username_normalized":identity},{"email_normalized":identity}],"is_active":True})
         if not doc or not check_password(password,doc.get("password","")):return Response({"detail":"No active account found with the supplied credentials."},status=401)
         return Response(issue_tokens(MongoUser(doc)))
 
@@ -59,7 +59,7 @@ class RefreshTokenView(APIView):
         try:
             token=RefreshToken(str(request.data.get("refresh","")));uid=str(token["user_id"])
             if not ObjectId.is_valid(uid):raise ValueError("invalid id")
-            doc=collections()["users"].find_one({"_id":ObjectId(uid),"is_active":True,"is_banned":{"$ne":True}})
+            doc=collections()["users"].find_one({"_id":ObjectId(uid),"is_active":True})
             if not doc or int(token.get("token_version",0))!=int(doc.get("token_version",0)):raise ValueError("stale token")
             return Response(issue_tokens(MongoUser(doc)))
         except Exception:return Response({"detail":"Refresh token is invalid or expired."},status=401)
@@ -74,8 +74,6 @@ urlpatterns=[
  path("api/admin/overview/",AdminOverviewAPIView.as_view(),name="admin-overview"),
  path("api/admin/<str:section>/",AdminCollectionAPIView.as_view(),name="admin-collection"),
  path("api/admin/payments/<str:pk>/proof/",PaymentProofView.as_view(),name="admin-payment-proof"),
- path("api/admin/users/<str:pk>/ban/",AdminUserBanAPIView.as_view(),name="admin-user-ban"),
- path("api/admin/users/<str:pk>/work/",AdminUserWorkAPIView.as_view(),name="admin-user-work"),
  path("api/admin/<str:section>/<str:pk>/",AdminCollectionAPIView.as_view(),name="admin-record"),
  path("api/",include("resumes.urls")),
  path("api/account/",include("accounts.urls")),

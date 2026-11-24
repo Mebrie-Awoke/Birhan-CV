@@ -92,6 +92,9 @@ class ManualPaymentView(APIView):
         existing = c["payments"].find_one({"transaction_reference_normalized": reference.casefold()})
         if existing:
             return Response({"transaction_reference": ["This transaction reference has already been submitted."]}, status=409)
+        pending = c["payments"].find_one({"user_id": request.user.id, "method": {"$in": list(PAYMENT_METHODS)}, "status": "pending"})
+        if pending:
+            return Response({"detail": "You already have a payment awaiting review. Please wait for admin review."}, status=409)
         doc = {
             "user_id": request.user.id, "username": request.user.username, "email": request.user.email,
             "tx_ref": "manual-" + uuid.uuid4().hex,

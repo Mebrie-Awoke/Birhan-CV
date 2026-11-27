@@ -66,7 +66,8 @@ class PasswordResetRequestAPIView(APIView):
             try:
                 send_transactional_email(admin_email, "Prospira password reset approval required", html)
             except (RuntimeError, httpx.HTTPError) as exc:
-                return Response({"detail": "Your request was recorded, but the administrator email could not be sent. Please try again later."}, status=503)
+                # Keep the public response identical for known and unknown emails.
+                pending.update_one({"_id": result.inserted_id}, {"$set": {"notification_failed": True}})
         return Response({"detail": "If an active account matches that email, your request has been sent for administrator review."})
 
 

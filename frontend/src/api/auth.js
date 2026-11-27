@@ -9,4 +9,8 @@ export const authApi = {
     const { data } = await api.post('/register/', details)
     return data
   },
+  async google(credential) {
+    const { data } = await api.post('/auth/google/', { credential })
+    return data
+  },
 }

@@ -1,54 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail, Sparkles, UserRound } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { getApiError } from '../utils/apiErrors'
 
-const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || ''
-
 export default function AuthPage({ mode }) {
   const isRegistering = mode === 'register'
-  const { isAuthenticated, login, register, loginWithGoogle } = useAuth()
+  const { isAuthenticated, login, register } = useAuth()
   const navigate = useNavigate()
-  const googleButton = useRef(null)
   const [form, setForm] = useState({ username: '', email: '', password: '' })
   const [showPassword, setShowPassword] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    if (!GOOGLE_CLIENT_ID || !googleButton.current) return undefined
-    let cancelled = false
-    const initialize = () => {
-      if (cancelled || !window.google?.accounts?.id || !googleButton.current) return
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: async ({ credential }) => {
-          setBusy(true); setError('')
-          try { await loginWithGoogle(credential); navigate('/', { replace: true }) }
-          catch (requestError) { setError(getApiError(requestError)) }
-          finally { setBusy(false) }
-        },
-      })
-      window.google.accounts.id.renderButton(googleButton.current, {
-        type: 'standard', theme: 'outline', size: 'large', shape: 'rectangular',
-        text: 'continue_with', width: Math.min(420, googleButton.current.clientWidth || 420),
-        logo_alignment: 'left',
-      })
-    }
-    if (window.google?.accounts?.id) initialize()
-    else {
-      let script = document.querySelector('script[data-google-identity]')
-      if (!script) {
-        script = document.createElement('script')
-        script.src = 'https://accounts.google.com/gsi/client'
-        script.async = true; script.defer = true; script.dataset.googleIdentity = 'true'
-        document.head.appendChild(script)
-      }
-      script.addEventListener('load', initialize)
-    }
-    return () => { cancelled = true }
-  }, [])
 
   if (isAuthenticated) return <Navigate to="/" replace />
 
@@ -76,17 +39,10 @@ export default function AuthPage({ mode }) {
       </div>
       <section className="auth-card-modern">
         <div className="auth-card-heading">
-          <span className="auth-card-icon"><Sparkles size={19} /></span>
           <span className="eyebrow">{isRegistering ? 'GET STARTED' : 'WELCOME BACK'}</span>
           <h1>{isRegistering ? 'Create your account' : 'Sign in to Prospira'}</h1>
           <p>{isRegistering ? 'Create your workspace and take the next step in your career.' : 'Pick up where you left off and keep moving forward.'}</p>
         </div>
-        <div className="auth-google-wrap">
-          {GOOGLE_CLIENT_ID
-            ? <div ref={googleButton} className="auth-google-button" />
-            : <p className="auth-google-unavailable">Google sign-in will be available after configuration.</p>}
-        </div>
-        <div className="auth-divider"><span>OR CONTINUE WITH EMAIL</span></div>
         <form onSubmit={submit} className="auth-form auth-form-modern">
           {isRegistering && <label className="field"><span>Username</span><span className="input-icon"><UserRound size={16} /><input autoComplete="username" placeholder="Choose a username" value={form.username} onChange={event => setForm({ ...form, username: event.target.value })} required /></span></label>}
           <label className="field"><span>{isRegistering ? 'Email address' : 'Username or email'}</span><span className="input-icon"><Mail size={16} /><input type={isRegistering ? 'email' : 'text'} autoComplete={isRegistering ? 'email' : 'username'} placeholder={isRegistering ? 'you@example.com' : 'Enter your username or email'} value={isRegistering ? form.email : form.username} onChange={event => setForm(isRegistering ? { ...form, email: event.target.value } : { ...form, username: event.target.value })} required /></span></label>

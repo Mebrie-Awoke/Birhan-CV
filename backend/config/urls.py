@@ -14,6 +14,9 @@ from resumes.views import ResumePhotoFileAPIView
 from core.admin_api import AdminOverviewAPIView,AdminCollectionAPIView,AdminUserBanAPIView,AdminUserWorkAPIView
 from billing.views import PaymentProofView
 import re
+import os
+import secrets
+import httpx
 
 @require_safe
 def health_check(request):
@@ -53,6 +56,50 @@ class TokenView(APIView):
         if not doc or not check_password(password,doc.get("password","")):return Response({"detail":"No active account found with the supplied credentials."},status=401)
         return Response(issue_tokens(MongoUser(doc)))
 
+
+class GoogleAuthView(APIView):
+    """Verify a Google ID token and create or sign in to a MongoDB user."""
+    permission_classes=[AllowAny];authentication_classes=[]
+    def post(self,request):
+        credential=request.data.get("credential","")
+        client_id=os.getenv("GOOGLE_CLIENT_ID","").strip()
+        if not client_id:
+            return Response({"detail":"Google sign-in is not configured."},status=503)
+        if not isinstance(credential,str) or not credential:
+            return Response({"detail":"Google credential is required."},status=400)
+        try:
+            response=httpx.get("https://oauth2.googleapis.com/tokeninfo",params={"id_token":credential},timeout=8.0)
+            response.raise_for_status()
+            claims=response.json()
+        except (httpx.HTTPError,ValueError):
+            return Response({"detail":"Google sign-in could not be verified. Please try again."},status=401)
+        email=str(claims.get("email","")).strip().lower()
+        if claims.get("aud")!=client_id or claims.get("email_verified") not in (True,"true") or not email:
+            return Response({"detail":"Google account verification failed."},status=401)
+        ensure_indexes()
+        users=collections()["users"]
+        doc=users.find_one({"email_normalized":email})
+        if doc:
+            if not doc.get("is_active",True) or doc.get("is_banned",False):
+                return Response({"detail":"This account is currently unavailable."},status=403)
+        else:
+            base=re.sub(r"[^a-z0-9_.-]","",email.split("@",1)[0].lower())[:22] or "user"
+            username=base
+            while users.find_one({"username_normalized":username.casefold()}):
+                username=f"{base}-{secrets.token_hex(3)}"
+            name=str(claims.get("name","")).strip().split(" ",1)
+            doc={"username":username,"username_normalized":username.casefold(),"email":email,
+                 "email_normalized":email,"first_name":name[0] if name else "",
+                 "last_name":name[1] if len(name)>1 else "","password":make_password(None),
+                 "token_version":0,"is_active":True,"is_banned":False,
+                 "is_staff":False,"is_superuser":False}
+            try:
+                result=users.insert_one(doc);doc["_id"]=result.inserted_id
+            except Exception:
+                doc=users.find_one({"email_normalized":email})
+                if not doc: raise
+        return Response(issue_tokens(MongoUser(doc)))
+
 class RefreshTokenView(APIView):
     permission_classes=[AllowAny];authentication_classes=[]
     def post(self,request):
@@ -69,6 +116,7 @@ urlpatterns=[
  path("api/health/",health_check,name="health-check"),
  path("api/register/",RegisterView.as_view(),name="register"),
  path("api/token/",TokenView.as_view(),name="token_obtain_pair"),
+ path("api/auth/google/",GoogleAuthView.as_view(),name="google-auth"),
  path("api/token/refresh/",RefreshTokenView.as_view(),name="token_refresh"),
  path("api/resume-photo/<str:token>/",ResumePhotoFileAPIView.as_view(),name="resume-photo-file"),
  path("api/admin/overview/",AdminOverviewAPIView.as_view(),name="admin-overview"),

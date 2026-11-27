@@ -29,7 +29,7 @@ export function AuthProvider({ children }) {
   }
   async function loginWithGoogle(credential) {
     const tokens = await authApi.google(credential)
-    saveSession(tokens, tokens.username || '', { first_name: tokens.first_name, last_name: tokens.last_name })
+    saveSession(tokens, tokens.username || '', { first_name: tokens.first_name, last_name: tokens.last_name, is_staff: tokens.is_staff, is_superuser: tokens.is_superuser })
   }
   async function register(details) { await authApi.register(details); await login({ username: details.username, password: details.password }) }
   function logout() {

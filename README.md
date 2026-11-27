@@ -9,7 +9,7 @@ Prospira is a full-stack resume platform with professional resume templates, PDF
 - Frontend: React 18, Vite, Tailwind CSS
 - API: Python 3.12, Django, Django REST Framework
 - Database: **MongoDB Atlas** via PyMongo (no PostgreSQL application database)
-- Authentication: JWT access/refresh tokens; passwords hashed with Django's PBKDF2 hasher
+- Authentication: JWT access/refresh tokens, username/email and Google sign-in; passwords hashed with Django's PBKDF2 hasher
 - AI: Groq
 - Payments: Telebirr and CBE manual transfer with administrator verification
 - Deployment: Docker, Render, Vercel
@@ -93,6 +93,7 @@ Then run `npm run dev`.
 | --- | --- | --- |
 | POST | `/api/register/` | Register an account |
 | POST | `/api/token/` | Obtain JWT tokens (username or email) |
+| POST | `/api/auth/google/` | Verify a Google ID token and sign in or create an account |
 | POST | `/api/token/refresh/` | Refresh JWT tokens |
 | GET, POST | `/api/resumes/` | List/create resumes |
 | GET, PATCH, DELETE | `/api/resumes/{id}/` | Read/update/delete an owned resume |
@@ -120,10 +121,13 @@ The root `render.yaml` now defines only the API service. It no longer provisions
 1. Push the repository to GitHub and deploy the Blueprint on Render.
 2. In Render environment variables, set `MONGODB_URI` to the Atlas connection string and `MONGODB_DATABASE=prospira`.
 3. Set `CORS_ALLOWED_ORIGINS` to the exact Vercel frontend origin, without a trailing slash.
-4. Set `GROQ_API_KEY` for AI features.
+4. Set `GOOGLE_CLIENT_ID` to the Google OAuth **Web application** client ID.
+5. Set `GROQ_API_KEY` for AI features.
 5. Configure Telebirr and CBE receiving account names and numbers in Admin → Platform settings. Users submit transfer proofs from Billing; admins must verify actual receipt before approving. Premium is ETB 500 per 30 days.
-6. Set Vercel `VITE_API_BASE_URL=https://YOUR-RENDER-SERVICE.onrender.com/api` and redeploy.
-7. Confirm `https://YOUR-RENDER-SERVICE.onrender.com/api/health/` returns HTTP 200 with `"database":"mongodb"`.
+6. In Vercel, set `VITE_API_BASE_URL=https://YOUR-RENDER-SERVICE.onrender.com/api` and `VITE_GOOGLE_CLIENT_ID` to the same Google Web client ID, then redeploy.
+7. In Google Cloud Console → Google Auth Platform → Clients, add `https://prospira-src.vercel.app` to Authorized JavaScript origins (and `http://localhost:5173` for local development). The Google client ID must match in Render and Vercel.
+8. For local frontend testing, add `VITE_GOOGLE_CLIENT_ID` to `frontend/.env`.
+9. Confirm `https://YOUR-RENDER-SERVICE.onrender.com/api/health/` returns HTTP 200 with `"database":"mongodb"`.
 
 Use a dedicated least-privilege Atlas database user, strong secrets, Atlas backups, and an IP access policy that permits the Render service to connect. Do not expose the MongoDB URI to Vercel or the browser. Test registration, login, resume CRUD, photo upload, PDF export, AI history, cover letters, and manual payment proof submission, duplicate-reference protection, administrator approval/rejection, and subscription expiry before considering the release production-ready.
 

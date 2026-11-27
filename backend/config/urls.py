@@ -54,7 +54,7 @@ class TokenView(APIView):
         if not isinstance(password,str):password=""
         doc=collections()["users"].find_one({"$or":[{"username_normalized":identity},{"email_normalized":identity}],"is_active":True,"is_banned":{"$ne":True}})
         if not doc or not check_password(password,doc.get("password","")):return Response({"detail":"No active account found with the supplied credentials."},status=401)
-        return Response(issue_tokens(MongoUser(doc)))
+        return Response({**issue_tokens(MongoUser(doc)),"username":doc.get("username",""),"first_name":doc.get("first_name",""),"last_name":doc.get("last_name","")})
 
 
 class GoogleAuthView(APIView):

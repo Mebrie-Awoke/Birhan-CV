@@ -2105,3 +2105,12 @@ input,textarea,select { border-radius:9px; }
   .auth-minimal-card { padding: 29px 22px 25px; border-radius: 10px; }
   .auth-minimal-heading h1 { font-size: 23px; }
 }
+
+.auth-minimal-mark { color: #fff; }
+.auth-minimal-mark svg { display: block; }
+.auth-minimal-forgot { display: flex; justify-content: flex-end; margin-top: -7px; }
+.auth-minimal-forgot a { color: #294e78; font-size: 11px; font-weight: 650; }
+.auth-minimal-forgot a:hover { text-decoration: underline; }
+.auth-minimal-feedback { margin-top: 16px; color: #526174; font-size: 12px; line-height: 1.65; text-align: center; }
+.auth-minimal-back { display: block; margin-top: 22px; color: #294e78; font-size: 11px; font-weight: 700; text-align: center; }
+.auth-minimal-back:hover { text-decoration: underline; }

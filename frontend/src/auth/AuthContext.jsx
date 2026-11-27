@@ -29,9 +29,7 @@ export function AuthProvider({ children }) {
   }
   async function loginWithGoogle(credential) {
     const tokens = await authApi.google(credential)
-    let profile = {}
-    try { profile = await accountApi.getProfile() } catch { /* Profile loads on the next app render. */ }
-    saveSession(tokens, profile.username || '', profile)
+    saveSession(tokens, tokens.username || '', { first_name: tokens.first_name, last_name: tokens.last_name })
   }
   async function register(details) { await authApi.register(details); await login({ username: details.username, password: details.password }) }
   function logout() {

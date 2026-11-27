@@ -27,6 +27,12 @@ export function AuthProvider({ children }) {
     try { profile = await accountApi.getProfile() } catch { /* API requests report connection failures. */ }
     saveSession(tokens, profile.username || credentials.username, profile)
   }
+  async function loginWithGoogle(credential) {
+    const tokens = await authApi.google(credential)
+    let profile = {}
+    try { profile = await accountApi.getProfile() } catch { /* Profile loads on the next app render. */ }
+    saveSession(tokens, profile.username || '', profile)
+  }
   async function register(details) { await authApi.register(details); await login({ username: details.username, password: details.password }) }
   function logout() {
     ;['prospira.access', 'prospira.refresh', 'prospira.username', 'prospira.fullName'].forEach(key => localStorage.removeItem(key))
@@ -46,7 +52,7 @@ export function AuthProvider({ children }) {
     window.addEventListener('prospira:session-expired', logout)
     return () => window.removeEventListener('prospira:session-expired', logout)
   }, [])
-  return <AuthContext.Provider value={{ ...session, isAuthenticated: Boolean(session.access), login, register, logout }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ ...session, isAuthenticated: Boolean(session.access), login, loginWithGoogle, register, logout }}>{children}</AuthContext.Provider>
 }
 export function useAuth() {
   const context = useContext(AuthContext)

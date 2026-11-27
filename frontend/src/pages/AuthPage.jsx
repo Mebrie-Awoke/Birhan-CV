@@ -31,7 +31,8 @@ export default function AuthPage({ mode }) {
     if (isRegistering && form.password !== form.confirmPassword) {
       setError('Passwords do not match.')
       return
-    }\n    if (isRegistering && form.password.length < 8) {
+    }
+    if (isRegistering && form.password.length < 8) {
       setError('Password must contain at least 8 characters.')
       return
     }

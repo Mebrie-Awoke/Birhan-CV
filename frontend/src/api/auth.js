@@ -9,7 +9,7 @@ export const authApi = {
     const { data } = await api.post('/register/', details)
     return data
   },
-  async requestPasswordReset(email) {\n    const { data } = await api.post('/auth/password-reset/request/', { email })\n    return data\n  },\n  async completePasswordReset(token, password) {\n    const { data } = await api.post('/auth/password-reset/confirm/', { token, password })\n    return data\n  },\n  async google(credential) {
+  async requestPasswordReset(email) {\n    const { data } = await api.post('/account/auth/password-reset/request/', { email })\n    return data\n  },\n  async completePasswordReset(token, password) {\n    const { data } = await api.post('/account/auth/password-reset/confirm/', { token, password })\n    return data\n  },\n  async google(credential) {
     const { data } = await api.post('/auth/google/', { credential })
     return data
   },

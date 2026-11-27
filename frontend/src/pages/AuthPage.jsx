@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { ArrowRight, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail, Sparkles, UserRound, CheckCircle2 } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail, UserRound } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { getApiError } from '../utils/apiErrors'
 
@@ -42,41 +42,15 @@ export default function AuthPage({ mode }) {
         <div className="auth-visual-glow auth-visual-glow-two" />
         <div className="auth-visual-grid" />
         <Link to="/" className="auth-brand auth-split-brand">
-          <span className="brand-mark"><Sparkles size={19} /></span>
+          <span className="brand-mark">P</span>
           <span><strong>Prospira</strong><small>Build. Apply. Grow.</small></span>
         </Link>
 
         <div className="auth-visual-copy">
-          <span className="auth-visual-kicker">YOUR CAREER, IN MOTION</span>
-          <h2>Make your next move<br /><span>your best one.</span></h2>
-          <p>Build a stronger resume, discover better opportunities, and move forward with confidence.</p>
-          <div className="auth-visual-points">
-            <span><CheckCircle2 size={16} /> Create a standout resume</span>
-            <span><CheckCircle2 size={16} /> Get practical AI-powered feedback</span>
-            <span><CheckCircle2 size={16} /> Prepare for your next opportunity</span>
-          </div>
+          <h2>Build your next<br />opportunity.</h2>
+          <p>Create a professional resume and take the next step in your career.</p>
         </div>
 
-        <div className="auth-artwork" aria-hidden="true">
-          <div className="auth-art-orbit auth-art-orbit-one" />
-          <div className="auth-art-orbit auth-art-orbit-two" />
-          <div className="auth-art-panel">
-            <div className="auth-art-panel-top"><span /><span /><span /><i>PROFESSIONAL PROFILE</i></div>
-            <div className="auth-art-profile">
-              <div className="auth-art-avatar">P</div>
-              <div><b>Career profile</b><small>Ready for your next step</small></div>
-              <span className="auth-art-status">READY</span>
-            </div>
-            <div className="auth-art-line auth-art-line-wide" />
-            <div className="auth-art-line auth-art-line-medium" />
-            <div className="auth-art-section-label">EXPERIENCE</div>
-            <div className="auth-art-entry"><span /><div><b /><small /></div></div>
-            <div className="auth-art-entry"><span /><div><b /><small /></div></div>
-            <div className="auth-art-progress"><span /><i /></div>
-          </div>
-          <div className="auth-art-floating auth-art-floating-top"><Sparkles size={15} /><span>Resume insights</span><b>+32%</b></div>
-          <div className="auth-art-floating auth-art-floating-bottom"><CheckCircle2 size={17} /><span>Profile strength</span><b>Excellent</b></div>
-        </div>
         <div className="auth-visual-footer"><span>© {new Date().getFullYear()} Prospira</span><span>Build. Apply. Grow.</span></div>
       </section>
 
@@ -113,9 +87,7 @@ export default function AuthPage({ mode }) {
           </form>
 
           <p className="auth-switch">{isRegistering ? 'Already have an account?' : 'New to Prospira?'} <Link to={isRegistering ? '/login' : '/register'}>{isRegistering ? 'Sign in' : 'Create an account'}</Link></p>
-          <p className="auth-terms">By continuing, you agree to use Prospira responsibly and keep your account secure.</p>
         </div>
-        <footer className="auth-form-footer">A clearer path to your next opportunity.</footer>
       </section>
     </main>
   )

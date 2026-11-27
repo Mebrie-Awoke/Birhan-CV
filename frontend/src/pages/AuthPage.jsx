@@ -28,7 +28,10 @@ export default function AuthPage({ mode }) {
       setError('Enter your email address.')
       return
     }
-    if (isRegistering && form.password !== form.confirmPassword) {\n      setError('Passwords do not match.')\n      return\n    }\n    if (isRegistering && form.password.length < 8) {
+    if (isRegistering && form.password !== form.confirmPassword) {
+      setError('Passwords do not match.')
+      return
+    }\n    if (isRegistering && form.password.length < 8) {
       setError('Password must contain at least 8 characters.')
       return
     }

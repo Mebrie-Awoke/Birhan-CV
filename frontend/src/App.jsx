@@ -2,7 +2,8 @@ import { Component } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import AppShell from './components/layout/AppShell'
-import AuthPage from './pages/AuthPage'\nimport PasswordRecovery from './pages/PasswordRecovery'
+import AuthPage from './pages/AuthPage'
+import PasswordRecovery from './pages/PasswordRecovery'
 import Analyzer from './pages/Analyzer'
 import AnalysisHistory from './pages/AnalysisHistory'
 import CoverLetterGenerator from './pages/CoverLetterGenerator'
@@ -70,7 +71,9 @@ function AppRoutes() {
         <Route index element={<Dashboard />} />
       </Route>
       <Route path="/login" element={isAuthenticated ? <Navigate to="/" replace /> : <AuthPage mode="login" />} />
-      <Route path="/register" element={isAuthenticated ? <Navigate to="/" replace /> : <AuthPage mode="register" />} />\n      <Route path="/forgot-password" element={<PasswordRecovery mode="request" />} />\n      <Route path="/reset-password/:token" element={<PasswordRecovery mode="reset" />} />
+      <Route path="/register" element={isAuthenticated ? <Navigate to="/" replace /> : <AuthPage mode="register" />} />
+      <Route path="/forgot-password" element={<PasswordRecovery mode="request" />} />
+      <Route path="/reset-password/:token" element={<PasswordRecovery mode="reset" />} />
       <Route element={<ProtectedLayout />}>
         <Route path="/resumes" element={<MyResumes />} />
         <Route path="/templates" element={<Templates />} />

@@ -6,7 +6,7 @@ import { useAuth } from '../auth/AuthContext'
 const sections = [
   ['users', 'Users'], ['resumes', 'Resumes'], ['analyses', 'AI analyses'],
   ['cover-letters', 'Cover letters'], ['subscriptions', 'Subscriptions'],
-  ['payments', 'Payments'], ['audit-logs', 'Audit log'], ['settings', 'Platform settings'],
+  ['payments', 'Payments'], ['password-resets', 'Password resets'], ['audit-logs', 'Audit log'], ['settings', 'Platform settings'],
 ]
 
 function Metric({ label, value, icon: Icon }) {
@@ -94,6 +94,16 @@ export default function AdminDashboard() {
     catch (e) { setError(e.response?.data?.detail || 'Could not save payment account details.') }
   }
 
+  async function reviewPasswordReset(item, decision) {
+    const verb = decision === 'approve' ? 'approve and email a one-time reset link to' : 'reject'
+    if (!window.confirm(`Are you sure you want to ${verb} ${item.email}?`)) return
+    try {
+      const result = await adminApi.reviewPasswordReset(item.id, { decision })
+      setNotice(result.detail || 'Password reset request reviewed.')
+      await load()
+    } catch (e) { setError(e.response?.data?.detail || 'Could not review this password reset request.') }
+  }
+
   async function toggleAdmin(user) {
     try {
       await adminApi.updateUser(user.id, { is_staff: !user.is_staff })
@@ -127,12 +137,12 @@ export default function AdminDashboard() {
         {sections.map(([key, label]) => <button key={key} className={section === key ? 'selected' : ''} onClick={() => { setSection(key); setSearch('') }}>{label}</button>)}
       </nav>
       {section === 'settings' ? <div className="admin-settings">{[['registration_enabled','New registrations','Allow visitors to create accounts.'],['ai_enabled','AI features','Allow resume analysis and cover-letter generation.']].map(([key,label,help]) => <div className="admin-setting" key={key}><div><strong>{label}</strong><small>{help}</small></div><button className={(data.results[0]?.[key] ?? true) ? 'enabled' : ''} onClick={() => updateSetting(key, !(data.results[0]?.[key] ?? true))}>{(data.results[0]?.[key] ?? true) ? 'Enabled' : 'Disabled'}</button></div>)}<div className="admin-payment-accounts"><h3>Premium receiving accounts</h3><p>These details appear on the customer Billing page.</p><div className="admin-payment-fields">{[['telebirr_account_name','Telebirr account name'],['telebirr_account_number','Telebirr number'],['cbe_account_name','CBE account name'],['cbe_account_number','CBE account number'],['cbe_branch','CBE branch (optional)']].map(([key,label]) => <label key={key}>{label}<input value={accountForm[key]} onChange={e => setAccountForm(v => ({...v,[key]:e.target.value}))} /></label>)}</div><button className="button button-primary" onClick={savePaymentAccounts}>Save payment accounts</button></div></div> : busy ? <div className="admin-empty">Loading records…</div> : rows.length === 0 ? <div className="admin-empty"><Activity size={22}/><strong>No records found</strong><span>There are no matching records in this section.</span></div> :
-        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Record</th><th>Details</th><th>Status</th>{(section === 'users' || section === 'subscriptions' || section === 'payments' || ['resumes','analyses','cover-letters'].includes(section)) && <th>Actions</th>}</tr></thead><tbody>
+        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Record</th><th>Details</th><th>Status</th>{(section === 'users' || section === 'subscriptions' || section === 'payments' || section === 'password-resets' || ['resumes','analyses','cover-letters'].includes(section)) && <th>Actions</th>}</tr></thead><tbody>
           {rows.map(item => <tr key={item.id || item.tx_ref}>
             <td><strong>{item.username || item.full_name || item.title || item.tx_ref || item.action || item.id}</strong><small>{item.email || item.target_type || item.plan || item.currency || ''}</small></td>
-            <td>{section === 'payments' ? <div><strong>{item.method} · ETB {item.amount}</strong><small>Reference: {item.transaction_reference}</small><small>{item.email}</small><small>{item.created_at ? new Date(item.created_at).toLocaleString() : ''}</small></div> : item.created_at ? new Date(item.created_at).toLocaleString() : item.updated_at ? new Date(item.updated_at).toLocaleString() : item.overall_score != null ? `Score: ${item.overall_score}` : item.amount ? `${item.amount} ${item.currency || ''}` : '—'}</td>
+            <td>{section === 'password-resets' ? <div><small>{item.created_at ? new Date(item.created_at).toLocaleString() : ''}</small><small>Awaiting administrator review</small></div> : section === 'payments' ? <div><strong>{item.method} · ETB {item.amount}</strong><small>Reference: {item.transaction_reference}</small><small>{item.email}</small><small>{item.created_at ? new Date(item.created_at).toLocaleString() : ''}</small></div> : item.created_at ? new Date(item.created_at).toLocaleString() : item.updated_at ? new Date(item.updated_at).toLocaleString() : item.overall_score != null ? `Score: ${item.overall_score}` : item.amount ? `${item.amount} ${item.currency || ''}` : '—'}</td>
             <td><span className={`admin-status ${item.is_banned || item.is_active === false || item.status === 'failed' ? 'inactive' : 'active'}`}>{item.is_banned ? 'Banned' : item.is_active === false ? 'Disabled' : item.status || (item.is_staff ? 'Administrator' : item.plan || 'Active')}</span></td>
-            {section === 'users' && <td><div className="admin-actions"><button onClick={() => toggleBan(item)}>{item.is_banned ? 'Unban' : 'Ban user'}</button><button onClick={() => deleteUserWork(item)}>Delete user work</button>{isSuperuser && <button onClick={() => toggleAdmin(item)}>{item.is_staff ? 'Remove admin' : 'Make admin'}</button>}</div></td>}{section === 'subscriptions' && <td><div className="admin-actions"><button onClick={() => toggleSubscription(item)}>{item.plan === 'premium' ? 'Set free' : 'Grant premium'}</button></div></td>}{section === 'payments' && <td><div className="admin-actions">{item.proof_available && <button onClick={() => viewProof(item)}>View screenshot</button>}{item.method && item.status === 'pending' && <><button onClick={() => reviewPayment(item, 'approve')}>Approve</button><button onClick={() => reviewPayment(item, 'reject')}>Reject</button></>}</div></td>}{['resumes','analyses','cover-letters'].includes(section) && <td><div className="admin-actions"><button onClick={() => removeRecord(item)}>Delete</button></div></td>}
+            {section === 'users' && <td><div className="admin-actions"><button onClick={() => toggleBan(item)}>{item.is_banned ? 'Unban' : 'Ban user'}</button><button onClick={() => deleteUserWork(item)}>Delete user work</button>{isSuperuser && <button onClick={() => toggleAdmin(item)}>{item.is_staff ? 'Remove admin' : 'Make admin'}</button>}</div></td>}{section === 'subscriptions' && <td><div className="admin-actions"><button onClick={() => toggleSubscription(item)}>{item.plan === 'premium' ? 'Set free' : 'Grant premium'}</button></div></td>}{section === 'password-resets' && <td><div className="admin-actions"><button onClick={() => reviewPasswordReset(item, 'approve')}>Approve &amp; email link</button><button onClick={() => reviewPasswordReset(item, 'reject')}>Reject</button></div></td>}{section === 'payments' && <td><div className="admin-actions">{item.proof_available && <button onClick={() => viewProof(item)}>View screenshot</button>}{item.method && item.status === 'pending' && <><button onClick={() => reviewPayment(item, 'approve')}>Approve</button><button onClick={() => reviewPayment(item, 'reject')}>Reject</button></>}</div></td>}{['resumes','analyses','cover-letters'].includes(section) && <td><div className="admin-actions"><button onClick={() => removeRecord(item)}>Delete</button></div></td>}
           </tr>)}
         </tbody></table></div>}
     </section>

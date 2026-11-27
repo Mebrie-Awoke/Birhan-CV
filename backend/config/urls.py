@@ -98,7 +98,7 @@ class GoogleAuthView(APIView):
             except Exception:
                 doc=users.find_one({"email_normalized":email})
                 if not doc: raise
-        return Response(issue_tokens(MongoUser(doc)))
+        return Response({**issue_tokens(MongoUser(doc)),"username":doc.get("username",""),"first_name":doc.get("first_name",""),"last_name":doc.get("last_name","")})
 
 class RefreshTokenView(APIView):
     permission_classes=[AllowAny];authentication_classes=[]

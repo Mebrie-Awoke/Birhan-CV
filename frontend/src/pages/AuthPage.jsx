@@ -48,7 +48,7 @@ export default function AuthPage({ mode }) {
       script.addEventListener('load', initialize)
     }
     return () => { cancelled = true }
-  }, [loginWithGoogle, navigate])
+  }, [])
 
   if (isAuthenticated) return <Navigate to="/" replace />
 

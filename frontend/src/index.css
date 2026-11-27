@@ -1633,3 +1633,41 @@ input,textarea,select { border-radius:9px; }
   .templates-gallery .template-card-preview .resume-preview-compact { top: 10px; transform: translateX(-50%) scale(.36); }
   .templates-gallery .resume-preview-compact .preview-header h1 { font-size: 32px; }
 }
+
+
+/* Modern, centered authentication experience */
+.auth-screen-modern{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:auto;padding:34px 22px 24px;background:radial-gradient(ellipse at 50% 0%,#eef2ff 0%,#f7f8fc 42%,#f8fafc 100%);color:#172033}
+.auth-screen-modern .auth-modern-top{position:absolute;top:0;left:0;right:0;min-height:76px;padding:0 clamp(22px,6vw,88px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(226,231,240,.8);background:rgba(255,255,255,.68);backdrop-filter:blur(14px)}
+.auth-screen-modern .auth-brand{display:flex;align-items:center;gap:11px;color:#172033}
+.auth-screen-modern .auth-brand .brand-mark{width:38px;height:38px;flex-basis:38px;border-radius:11px;background:#5146d8;box-shadow:none}
+.auth-screen-modern .auth-brand strong,.auth-screen-modern .auth-brand small{display:block}
+.auth-screen-modern .auth-brand strong{font:800 17px Manrope,sans-serif;letter-spacing:-.4px}
+.auth-screen-modern .auth-brand small{margin-top:3px;color:#8992a4;font-size:10px}
+.auth-screen-modern .auth-top-note{color:#8992a4;font-size:11px;font-weight:550}
+.auth-card-modern{width:min(100%,456px);margin:86px auto 28px;padding:38px 40px 28px;border:1px solid #e7eaf1;border-radius:18px;background:#fff;box-shadow:0 22px 65px rgba(29,39,70,.08)}
+.auth-card-heading{text-align:center}
+.auth-card-icon{width:42px;height:42px;margin:0 auto 17px;display:grid;place-items:center;border-radius:13px;color:#5146d8;background:#f0efff}
+.auth-card-heading .eyebrow{color:#7167d9;font-size:9px;letter-spacing:1.5px}
+.auth-card-heading h1{margin:9px 0 8px;color:#192235;font:750 25px/1.25 Manrope,sans-serif;letter-spacing:-.8px}
+.auth-card-heading p{margin:0 auto;max-width:330px;color:#8791a3;font-size:12px;line-height:1.65}
+.auth-google-wrap{margin-top:25px;min-height:42px}
+.auth-google-button{width:100%;display:flex;justify-content:center}
+.auth-google-button>div{width:100%!important}
+.auth-google-unavailable{margin:0;padding:12px;border:1px dashed #e2e5ed;border-radius:9px;color:#8a93a4;text-align:center;font-size:11px}
+.auth-divider{display:flex;align-items:center;gap:13px;margin:23px 0;color:#a0a7b5;font-size:8px;font-weight:700;letter-spacing:1.1px}
+.auth-divider:before,.auth-divider:after{content:'';height:1px;flex:1;background:#edf0f5}
+.auth-screen-modern .auth-form{display:grid;gap:16px}
+.auth-screen-modern .field{display:grid;gap:7px}
+.auth-screen-modern .field>span:first-child{color:#344054;font-size:11px;font-weight:650}
+.auth-screen-modern .input-icon{min-height:45px;display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid #e1e5ed;border-radius:9px;color:#9aa3b2;background:#fff;transition:border-color .15s,box-shadow .15s}
+.auth-screen-modern .input-icon:focus-within{border-color:#8d84e8;box-shadow:0 0 0 3px rgba(81,70,216,.09)}
+.auth-screen-modern .input-icon input{width:100%;min-width:0;height:43px;padding:0;border:0;outline:0;color:#202b40;background:transparent;font-size:12px}
+.auth-screen-modern .input-icon input::placeholder{color:#b0b7c4}
+.auth-screen-modern .reveal-password{width:27px;height:30px;display:grid;place-items:center;flex:0 0 auto;border:0;color:#929bad;background:transparent;cursor:pointer}
+.auth-screen-modern .auth-submit{width:100%;min-height:46px;margin-top:3px;border-radius:9px;background:#5146d8;box-shadow:0 7px 16px rgba(81,70,216,.17);font-size:12px}
+.auth-screen-modern .auth-submit:hover{background:#4439c4}
+.auth-screen-modern .auth-switch{margin:22px 0 0;color:#8992a2;text-align:center;font-size:11px}
+.auth-screen-modern .auth-switch a{color:#5146d8;font-weight:700}
+.auth-screen-modern .auth-terms{margin:18px 0 0;padding-top:16px;border-top:1px solid #f0f1f5;color:#a1a8b5;text-align:center;font-size:9px;line-height:1.6}
+.auth-modern-footer{color:#a0a7b4;font-size:9px;letter-spacing:.3px}
+@media(max-width:560px){.auth-screen-modern{justify-content:flex-start;padding:98px 16px 22px}.auth-screen-modern .auth-modern-top{min-height:68px;padding:0 17px}.auth-screen-modern .auth-top-note{display:none}.auth-card-modern{margin:16px auto 20px;padding:29px 22px 23px;border-radius:15px}.auth-card-heading h1{font-size:23px}}

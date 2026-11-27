@@ -17,7 +17,7 @@ def get_db():
 
 def collections():
     db=get_db()
-    return {"users":db.users,"resumes":db.resumes,"analyses":db.resume_analyses,"cover_letters":db.cover_letters,"subscriptions":db.subscriptions,"payments":db.payment_transactions,"audit_logs":db.audit_logs,"system_settings":db.system_settings,"usage":db.usage}
+    return {"users":db.users,"resumes":db.resumes,"analyses":db.resume_analyses,"cover_letters":db.cover_letters,"subscriptions":db.subscriptions,"payments":db.payment_transactions,"audit_logs":db.audit_logs,"system_settings":db.system_settings,"usage":db.usage,"password_reset_requests":db.password_reset_requests}
 
 def ensure_indexes():
     c=collections()
@@ -31,6 +31,8 @@ def ensure_indexes():
     c["payments"].create_index([("user_id",ASCENDING),("created_at",DESCENDING)],name="payments_owner_created")
     c["payments"].create_index([("transaction_reference_normalized",ASCENDING)],unique=True,sparse=True,name="payments_manual_reference_unique")
     c["usage"].create_index([("user_id",ASCENDING),("feature",ASCENDING)],unique=True,name="usage_owner_feature_unique")
+    c["password_reset_requests"].create_index([("user_id",ASCENDING),("created_at",DESCENDING)],name="password_reset_owner_created")
+    c["password_reset_requests"].create_index([("reset_token_hash",ASCENDING)],sparse=True,name="password_reset_token_hash")
 
 def ping():
     get_client().admin.command("ping")

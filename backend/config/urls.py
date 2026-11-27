@@ -83,6 +83,8 @@ class GoogleAuthView(APIView):
             if not doc.get("is_active",True) or doc.get("is_banned",False):
                 return Response({"detail":"This account is currently unavailable."},status=403)
         else:
+            if not feature_enabled("registration_enabled", True):
+                return Response({"detail":"New account registration is temporarily disabled."},status=503)
             base=re.sub(r"[^a-z0-9_.-]","",email.split("@",1)[0].lower())[:22] or "user"
             username=base
             while users.find_one({"username_normalized":username.casefold()}):

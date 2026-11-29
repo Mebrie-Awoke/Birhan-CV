@@ -15,7 +15,7 @@ const steps = [
 ]
 
 function Brand() {
-  return <Link className="public-brand" to="/" aria-label="Prospira home"><span className="public-brand-mark"><FileText size={19} /></span><span>prospira</span></Link>
+  return <Link className="public-brand" to="/" aria-label="Birhan home"><span className="public-brand-mark birhan-brand-mark" aria-hidden="true">B</span><span>Birhan</span></Link>
 }
 
 function ResumeMockup() {
@@ -96,7 +96,7 @@ export default function LandingPage() {
         <div className="landing-template-copy">
           <span className="landing-eyebrow">DESIGN WITH PURPOSE</span>
           <h2>Professional by design. Personal by nature.</h2>
-          <p>A good resume makes your experience easy to understand. Prospira puts readability, structure and a confident visual hierarchy first.</p>
+          <p>A good resume makes your experience easy to understand. Birhan puts readability, structure and a confident visual hierarchy first.</p>
           <ul><li><Check size={16} /> Clean, recruiter-friendly layouts</li><li><Check size={16} /> Clear sections and readable typography</li><li><Check size={16} /> Flexible presentation for different careers</li></ul>
           <Link className="public-text-link" to="/register">Find your starting point <ArrowRight size={16} /></Link>
         </div>
@@ -124,7 +124,7 @@ export default function LandingPage() {
       <footer className="public-footer">
         <div className="public-footer-main"><Brand /><p>Thoughtful tools to help you present your experience with clarity and confidence.</p></div>
         <div className="public-footer-links"><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#templates-showcase">Templates</a><Link to="/login">Log in</Link><Link to="/register">Create account</Link></div>
-        <div className="public-footer-bottom"><span>© {new Date().getFullYear()} Prospira. All rights reserved.</span><span>Build thoughtfully. Move confidently.</span></div>
+        <div className="public-footer-bottom"><span>© {new Date().getFullYear()} Birhan. All rights reserved.</span><span>Build thoughtfully. Move confidently.</span></div>
       </footer>
     </main>
   )

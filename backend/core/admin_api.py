@@ -90,27 +90,37 @@ class AdminCollectionAPIView(APIView):
         if section == "settings":
             doc = collections()[name].find_one({"_id": "platform"})
             return Response({"count": 1 if doc else 0, "results": [_clean(doc)] if doc else [], "limit": limit, "offset": skip})
-        docs = list(collections()[name].find(query).sort("_id", -1).skip(skip).limit(limit))
-        results = [_clean(doc) for doc in docs]
         if section == "subscriptions":
-            user_ids = {
-                str(doc.get("user_id"))
-                for doc in docs
-                if doc.get("user_id") and ObjectId.is_valid(str(doc.get("user_id")))
-            }
-            user_docs = collections()["users"].find(
-                {"_id": {"$in": [ObjectId(user_id) for user_id in user_ids]}}
-            ) if user_ids else []
-            users_by_id = {str(user["_id"]): user for user in user_docs}
-            for record in results:
-                user = users_by_id.get(str(record.get("user_id")), {})
+            # Show every account, including administrators and users who have never
+            # received a subscription document. Those accounts are Free by default.
+            user_docs = list(collections()["users"].find({}).sort("_id", -1).skip(skip).limit(limit))
+            results = []
+            for user in user_docs:
+                user_id = str(user["_id"])
+                subscription = collections()["subscriptions"].find_one({"user_id": user_id}) or {}
                 first_name = str(user.get("first_name", "")).strip()
                 last_name = str(user.get("last_name", "")).strip()
-                record["full_name"] = " ".join(part for part in (first_name, last_name) if part)
-                record["username"] = user.get("username", "")
-                record["email"] = user.get("email", "")
+                results.append({
+                    "id": str(subscription.get("_id", user["_id"])),
+                    "user_id": user_id,
+                    "full_name": " ".join(part for part in (first_name, last_name) if part),
+                    "username": user.get("username", ""),
+                    "email": user.get("email", ""),
+                    "plan": subscription.get("plan", "free"),
+                    "current_period_start": subscription.get("current_period_start"),
+                    "current_period_end": subscription.get("current_period_end"),
+                    "updated_at": subscription.get("updated_at"),
+                    "is_staff": bool(user.get("is_staff")),
+                    "is_superuser": bool(user.get("is_superuser")),
+                    "is_active": bool(user.get("is_active", True)),
+                })
+            total = collections()["users"].count_documents({})
+        else:
+            docs = list(collections()[name].find(query).sort("_id", -1).skip(skip).limit(limit))
+            results = [_clean(doc) for doc in docs]
+            total = collections()[name].count_documents(query)
         return Response({
-            "count": collections()[name].count_documents(query),
+            "count": total,
             "results": results,
             "limit": limit,
             "offset": skip,
@@ -170,20 +180,34 @@ class AdminCollectionAPIView(APIView):
             _audit(request.user, "settings.updated", "system_settings", "platform", changes)
             return Response(_clean(c.find_one({"_id": "platform"})))
         if section == "subscriptions" and pk and ObjectId.is_valid(pk):
+            # The table may pass an existing subscription ID or, for a user with
+            # no subscription yet, the user's ID. Upsert so every account is manageable.
+            subscriptions = collections()["subscriptions"]
             target_id = ObjectId(pk)
-            target = collections()["subscriptions"].find_one({"_id": target_id})
-            if not target:
-                return Response({"detail": "Subscription not found."}, status=404)
+            target = subscriptions.find_one({"_id": target_id})
+            if target:
+                subscription_filter = {"_id": target_id}
+                user_id = str(target.get("user_id", ""))
+            else:
+                user_id = str(target_id)
+                user = collections()["users"].find_one({"_id": target_id})
+                if not user:
+                    return Response({"detail": "User not found."}, status=404)
+                subscription_filter = {"user_id": user_id}
             plan = request.data.get("plan")
             if plan not in {"free", "premium"}:
                 return Response({"plan": ["Choose free or premium."]}, status=400)
             now = datetime.now(timezone.utc)
-            changes = {"plan": plan, "updated_at": now}
-            if plan == "free":
+            changes = {"user_id": user_id, "plan": plan, "updated_at": now}
+            if plan == "premium":
+                changes["current_period_start"] = now
+                changes["current_period_end"] = now + timedelta(days=30)
+            else:
                 changes["current_period_end"] = now
-            collections()["subscriptions"].update_one({"_id": target_id}, {"$set": changes})
-            _audit(request.user, "subscription.updated", "subscriptions", target_id, changes)
-            return Response(_clean(collections()["subscriptions"].find_one({"_id": target_id})))
+            subscriptions.update_one(subscription_filter, {"$set": changes}, upsert=True)
+            saved = subscriptions.find_one(subscription_filter)
+            _audit(request.user, "subscription.updated", "subscriptions", saved["_id"], changes)
+            return Response(_clean(saved))
         if section != "users" or not pk or not ObjectId.is_valid(pk):
             return Response({"detail": "Unsupported administration action."}, status=400)
         target_id = ObjectId(pk)

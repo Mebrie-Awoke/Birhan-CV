@@ -112,7 +112,11 @@ class ResumePDFAPIView(APIView):
                 message = "Your free PDF export has been used. Your next export is available in 30 days."
                 if reset:
                     message = f"Your next free PDF export is available on {reset.strftime('%b %d, %Y')}."
-                return Response({"detail": message, "usage": quota}, status=429)
+                return Response({
+                    "code": "free_tier_limit",
+                    "detail": f"{message} Upgrade to Prospira Premium for continued PDF exports.",
+                    "usage": quota,
+                }, status=429)
         response=HttpResponse(content,content_type="application/pdf")
         response["Content-Disposition"]=f'attachment; filename="{filename}"';response["Cache-Control"]="private, no-store"
         return response

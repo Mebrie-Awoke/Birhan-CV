@@ -2435,3 +2435,52 @@ input,textarea,select { border-radius:9px; }
   .page-title-row { align-items: flex-start; }
   .page-title-row h1 { overflow-wrap: anywhere; }
 }
+
+
+/* Current employment control: clear, aligned, and independently clickable. */
+.builder-fields-grid > .field-checkbox {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 9px;
+  width: fit-content;
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  border: 1px solid #dce3ee;
+  border-radius: 6px;
+  color: #35445c;
+  background: #f8fafc;
+  cursor: pointer;
+}
+.builder-fields-grid > .field-checkbox > span {
+  margin: 0;
+  color: #35445c;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.builder-fields-grid > .field-checkbox .current-work-checkbox {
+  appearance: auto;
+  -webkit-appearance: checkbox;
+  flex: 0 0 16px;
+  width: 16px !important;
+  min-width: 16px;
+  height: 16px;
+  min-height: 16px !important;
+  margin: 0;
+  padding: 0 !important;
+  border: 0;
+  accent-color: #315b9b;
+  box-shadow: none;
+  cursor: pointer;
+}
+.builder-fields-grid > .field-checkbox:focus-within {
+  border-color: #7892b8;
+  box-shadow: 0 0 0 3px rgba(49, 91, 155, .1);
+}
+.builder-section .field input:disabled {
+  color: #8994a7;
+  background: #f1f4f8;
+  cursor: not-allowed;
+}

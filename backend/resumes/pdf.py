@@ -237,7 +237,24 @@ def build_resume_pdf(resume):
             _add_entry(story, project.get("name", ""), project.get("url", ""), project.get("description", ""), styles)
 
     for field, heading in (("certifications", "Certifications"), ("languages", "Languages")):
-        values = [str(item).strip() for item in (getattr(resume, field, []) or []) if str(item).strip()]
+        raw_values = getattr(resume, field, []) or []
+        values = []
+        for item in raw_values:
+            if isinstance(item, dict):
+                if field == "certifications":
+                    name = item.get("name", "").strip()
+                    issuer = item.get("issuer", "").strip()
+                    line = " · ".join(part for part in (name, issuer) if part)
+                    dates = " – ".join(part for part in (item.get("issue_date", ""), "No expiration" if item.get("no_expiration") else item.get("expiration_date", "")) if part)
+                    details = " | ".join(part for part in (dates, item.get("credential_id", "").strip()) if part)
+                    url = item.get("credential_url", "").strip()
+                    value = "<br/>".join(part for part in (line, details, url) if part)
+                else:
+                    value = " · ".join(part for part in (item.get("name", "").strip(), item.get("proficiency", "").strip()) if part)
+            else:
+                value = str(item).strip()
+            if value:
+                values.append(value)
         if values:
             _add_section(story, heading, styles, primary)
             story.append(Paragraph(_text("  •  ".join(values)), styles["body"]))

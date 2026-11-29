@@ -42,7 +42,8 @@ function ResumeMockup() {
 
 export default function LandingPage() {
   return (
-    <main className="landing-page">\n      <a className="skip-link" href="#main-content">Skip to main content</a>
+    <main className="landing-page">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <header className="public-header">
         <div className="public-nav-inner">
           <Brand />

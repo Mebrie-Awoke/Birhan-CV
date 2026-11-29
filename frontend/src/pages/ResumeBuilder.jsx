@@ -67,7 +67,7 @@ function EntryList({ title, items, fields, onChange, onAdd, onRemove, addLabel }
             {fields.map(([key, label]) => (
               <label className={`field ${key === 'description' ? 'field-full' : ''}`} key={key}>
                 <span>{label}</span>
-                {key === 'description' ? <textarea rows={4} value={entry[key] || ''} onChange={(event) => onChange(index, key, event.target.value)} /> : <input value={entry[key] || ''} onChange={(event) => onChange(index, key, event.target.value)} />}
+                {key === 'description' ? <textarea rows={4} value={entry[key] || ''} onChange={(event) => onChange(index, key, event.target.value)} /> : <input type={key.endsWith('_date') ? 'date' : 'text'} value={entry[key] || ''} min={key === 'end_date' ? (entry.start_date || undefined) : undefined} max={key === 'start_date' ? (entry.end_date || undefined) : undefined} onChange={(event) => onChange(index, key, event.target.value)} aria-label={`${label} for ${title.toLowerCase()} ${index + 1}`} />}
               </label>
             ))}
           </div>
@@ -144,6 +144,18 @@ export default function ResumeBuilder() {
       setError('Enter your full name and a valid email address in Personal information before saving.')
       setActiveSection('personal')
       return
+    }
+    const dateGroups = [
+      ['experience_entries', 'work experience'],
+      ['education_entries', 'education'],
+    ]
+    for (const [group, label] of dateGroups) {
+      const invalidDates = resume[group].some((entry) => entry.start_date && entry.end_date && entry.end_date < entry.start_date)
+      if (invalidDates) {
+        setError(`In ${label}, the end date cannot be earlier than the start date.`)
+        setActiveSection(group === 'experience_entries' ? 'experience' : 'education')
+        return
+      }
     }
     setSaving(true)
     setError('')

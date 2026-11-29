@@ -14,7 +14,7 @@ export default class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     // Keep diagnostic details in the browser console, never in the customer UI.
-    console.error('Prospira interface error:', error, info)
+    console.error('Birhan interface error:', error, info)
   }
 
   handleRetry = () => {

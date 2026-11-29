@@ -60,7 +60,14 @@ export function getApiError(error) {
 
   // Keep server exceptions and infrastructure details private.
   if (status >= 500) return 'Prospira is temporarily unavailable. Please try again in a few moments.'
-  if (status === 429) return 'You have made too many requests. Please wait a moment before trying again.'
+  if (status === 429) {
+    if (data?.code === 'free_tier_limit') {
+      return typeof data.detail === 'string' && data.detail.trim()
+        ? data.detail
+        : 'You have used your free PDF export. Upgrade to Prospira Premium to export more resumes.'
+    }
+    return 'You are making requests too quickly. Please wait a moment and try again.'
+  }
   if (status === 413) return 'The uploaded file is too large. Choose a smaller file and try again.'
   if (status === 401) return 'Your session has expired or your sign-in details are incorrect. Please check them and try again.'
   if (status === 403) return 'You do not have permission to complete this action.'

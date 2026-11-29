@@ -91,7 +91,7 @@ function TextCollection({ title, items, onChange, onAdd, onRemove, placeholder }
       {items.map((item, index) => (
         <div className="builder-inline-entry" key={index}>
           <label className="field"><span>{title} {index + 1}</span><input value={item} onChange={(event) => onChange(index, event.target.value)} placeholder={placeholder} /></label>
-          <button type="button" className="entry-remove" onClick={() => onRemove(index)} aria-label={\`Remove \${title.toLowerCase()} \${index + 1}\`}><Trash2 size={15} /></button>
+          <button type="button" className="entry-remove" onClick={() => onRemove(index)} aria-label={`Remove ${title.toLowerCase()} ${index + 1}`}><Trash2 size={15} /></button>
         </div>
       ))}
       <button className="button button-outline builder-add" type="button" onClick={onAdd}><Plus size={15} /> Add {title.toLowerCase()}</button>

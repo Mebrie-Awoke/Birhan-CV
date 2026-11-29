@@ -53,7 +53,7 @@ class TokenView(APIView):
         identity=str(request.data.get("username","")).strip().casefold();password=request.data.get("password","")
         if not isinstance(password,str):password=""
         users=collections()["users"]
-        active_filter={"is_active":True,"is_banned":{"$ne":True}}
+        active_filter={"is_active":{"$ne":False},"is_banned":{"$ne":True}}
         doc=users.find_one({"$and":[{"$or":[
             {"username_normalized":identity},{"email_normalized":identity}
         ]},active_filter]})
@@ -120,7 +120,7 @@ class RefreshTokenView(APIView):
         try:
             token=RefreshToken(str(request.data.get("refresh","")));uid=str(token["user_id"])
             if not ObjectId.is_valid(uid):raise ValueError("invalid id")
-            doc=collections()["users"].find_one({"_id":ObjectId(uid),"is_active":True,"is_banned":{"$ne":True}})
+            doc=collections()["users"].find_one({"_id":ObjectId(uid),"is_active":{"$ne":False},"is_banned":{"$ne":True}})
             if not doc or int(token.get("token_version",0))!=int(doc.get("token_version",0)):raise ValueError("stale token")
             return Response(issue_tokens(MongoUser(doc)))
         except Exception:return Response({"detail":"Refresh token is invalid or expired."},status=401)

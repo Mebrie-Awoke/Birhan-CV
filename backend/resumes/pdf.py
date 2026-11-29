@@ -249,7 +249,7 @@ def build_resume_pdf(resume):
         canvas.line(18 * mm, 12 * mm, A4[0] - 18 * mm, 12 * mm)
         canvas.setFont(regular_font, 7)
         canvas.setFillColor(colors.HexColor("#94A3B8"))
-        canvas.drawString(18 * mm, 8 * mm, "Created with Prospira")
+        canvas.drawString(18 * mm, 8 * mm, "Created with Birhan")
         canvas.drawRightString(A4[0] - 18 * mm, 8 * mm, f"{doc.page}")
         canvas.restoreState()
 

@@ -92,6 +92,9 @@ class ResumePhotoAPIView(APIView):
 
 class ResumePDFAPIView(APIView):
     permission_classes=[IsAuthenticated]
+    # The rolling free-plan allowance below is the authoritative export limit.
+    # Do not let DRF's generic per-hour throttle mask its actionable response.
+    throttle_classes=[]
     def get(self,request,pk):
         oid=_oid(pk);doc=collections()["resumes"].find_one({"_id":oid,"user_id":request.user.id}) if oid else None
         if not doc:return Response({"detail":"Not found."},status=404)

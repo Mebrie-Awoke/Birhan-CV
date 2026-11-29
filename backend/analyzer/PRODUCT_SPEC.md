@@ -1,4 +1,4 @@
-# Prospira Resume Analyzer — Product and Technical Specification
+# Birhan Resume Analyzer — Product and Technical Specification
 
 **Status:** In progress  
 **Current implementation:** Text analysis plus PDF/DOCX text extraction  
@@ -8,11 +8,11 @@
 
 1. A signed-in user opens Resume Analyzer.
 2. They provide a resume by one of three methods:
-   - Select one of their saved Prospira resumes.
+   - Select one of their saved Birhan resumes.
    - Upload a PDF or DOCX file.
    - Paste resume text.
 3. They may paste a target job description.
-4. Prospira validates and extracts text, then sends the minimum necessary text to the configured AI provider.
+4. Birhan validates and extracts text, then sends the minimum necessary text to the configured AI provider.
 5. The user receives a structured report with evidence-based feedback.
 6. The user can use the feedback to update their resume in the Resume Builder.
 7. In a later phase, the user can explicitly save a report and revisit or delete it.

@@ -61,7 +61,10 @@ export function getApiError(error) {
   // Keep server exceptions and infrastructure details private.
   if (status >= 500) return 'Prospira is temporarily unavailable. Please try again in a few moments.'
   if (status === 429) {
-    const quotaReached = data?.code === 'free_tier_limit' || (
+    // PDF export has no provider-side rate limit; any 429 from this endpoint
+    // represents the user's rolling free-plan export allowance.
+    const isPdfExport = /\/resumes\/[^/]+\/pdf\/?(?:\?|$)/i.test(String(error.config?.url || ''))
+    const quotaReached = isPdfExport || data?.code === 'free_tier_limit' || (
       data?.usage && /free|allowance|monthly limit|30-day period/i.test(String(data?.detail || ''))
     )
     if (quotaReached) {

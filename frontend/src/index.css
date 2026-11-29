@@ -431,7 +431,7 @@ button { color: inherit; }
 .resume-preview-contact { display: flex; flex-wrap: wrap; gap: 5px 13px; margin-top: 10px; color: #58657a; font-size: 9px; }
 .preview-summary { margin: 0; color: #48556a; font-size: 10px; line-height: 1.7; }
 .preview-section { margin-top: 19px; break-inside: avoid; page-break-inside: avoid; }
-.preview-section h3 { margin: 0 0 8px; padding-bottom: 5px; border-bottom: 1px solid #dfe4ec; color: #263550; font-size: 10px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; }
+.preview-section h2 { margin: 0 0 8px; padding-bottom: 5px; border-bottom: 1px solid #dfe4ec; color: #263550; font-size: 10px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; }
 .preview-section > p { margin: 0; color: #48556a; line-height: 1.65; }
 .preview-entry { margin-top: 10px; break-inside: avoid; page-break-inside: avoid; }
 .preview-entry:first-child { margin-top: 0; }
@@ -442,7 +442,7 @@ button { color: inherit; }
 .preview-classic-body { margin-top: 20px; }
 .resume-template-classic .preview-header { padding-bottom: 16px; border-bottom: 2px solid #273650; }
 .resume-template-classic .preview-header h1 { font-family: Georgia, serif; font-size: 27px; }
-.resume-template-classic .preview-section h3 { border-bottom-color: #b9c3d1; }
+.resume-template-classic .preview-section h2 { border-bottom-color: #b9c3d1; }
 .resume-template-modern-blue { padding: 0; }
 .preview-blue-banner { padding: 42px 48px 29px; color: white; background: #174e9d; }
 .preview-blue-banner .preview-header h1, .preview-blue-banner .preview-professional-title, .preview-blue-banner .resume-preview-contact { color: white; }
@@ -450,7 +450,7 @@ button { color: inherit; }
 .preview-modern-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(145px, .8fr); gap: 22px; padding: 12px 34px 35px; }
 .preview-side-column { padding: 0 0 0 13px; border-left: 1px solid #dce6f2; }
 .preview-side-column .preview-section { margin-top: 17px; }
-.preview-side-column .preview-section h3 { border: 0; color: #19529a; }
+.preview-side-column .preview-section h2 { border: 0; color: #19529a; }
 .preview-skills { display: flex; flex-wrap: wrap; gap: 5px; }
 .preview-skills span { padding: 4px 6px; border-radius: 3px; color: #204b7d; background: #edf4fd; font-size: 9px; }
 .resume-template-minimalist { padding: 60px 62px; font-family: Georgia, serif; }
@@ -460,7 +460,7 @@ button { color: inherit; }
 .resume-template-minimalist .resume-preview-contact { color: #5e5e5e; font-family: Arial,sans-serif; font-size: 8px; }
 .preview-minimal-header .preview-summary { max-width: 570px; margin-top: 16px; color: #444; }
 .preview-minimal-columns { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(130px, .75fr); gap: 22px; }
-.resume-template-minimalist .preview-section h3 { border: 0; color: #242424; font-family: Arial,sans-serif; font-size: 9px; letter-spacing: 1.6px; }
+.resume-template-minimalist .preview-section h2 { border: 0; color: #242424; font-family: Arial,sans-serif; font-size: 9px; letter-spacing: 1.6px; }
 .resume-template-minimalist .preview-entry-heading { color: #242424; font-family: Arial,sans-serif; }
 .preview-executive-header { display: flex; justify-content: space-between; align-items: center; padding: 35px 42px 29px; color: white; background: #182640; }
 .preview-executive-header .preview-header h1, .preview-executive-header .preview-professional-title, .preview-executive-header .resume-preview-contact { color: white; }
@@ -470,7 +470,7 @@ button { color: inherit; }
 .preview-executive-summary { padding: 23px 42px 4px; border-bottom: 1px solid #e1e5eb; }
 .preview-executive-summary .preview-summary { padding: 0 0 19px; color: #45536a; font-size: 11px; }
 .preview-executive-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(145px, .8fr); gap: 22px; padding: 8px 42px 36px; }
-.resume-template-executive .preview-section h3 { border-bottom: 1px solid #d2d9e3; color: #92703a; font-size: 9px; letter-spacing: 1.4px; }
+.resume-template-executive .preview-section h2 { border-bottom: 1px solid #d2d9e3; color: #92703a; font-size: 9px; letter-spacing: 1.4px; }
 .resume-template-executive .preview-side-column { border-color: #e1e5eb; }
 .resume-preview-compact { flex: 0 0 640px; width: 640px; min-height: 1000px; transform: scale(.35); transform-origin: top center; }
 .resume-preview-compact .preview-header h1 { font-size: 25px; }
@@ -646,7 +646,7 @@ button { color: inherit; }
   .resume-preview .preview-profile-photo { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .resume-preview-compact { display: none !important; }
   .preview-section, .preview-entry { break-inside: avoid; page-break-inside: avoid; }
-  .preview-section h3 { break-after: avoid; page-break-after: avoid; }
+  .preview-section h2 { break-after: avoid; page-break-after: avoid; }
   .resume-preview a { color: inherit; text-decoration: none; }
 }
 
@@ -1010,12 +1010,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .preview-technical-grid { display: grid; grid-template-columns: 31% 1fr; gap: 22px; padding: 21px 28px; }
 .preview-technical-grid > aside { padding-right: 15px; border-right: 1px solid #d9e2ec; }
 .preview-technical-grid .preview-section { margin-bottom: 17px; }
-.preview-technical-grid .preview-section h3 { color: #0f766e; }
+.preview-technical-grid .preview-section h2 { color: #0f766e; }
 .preview-academic-header { padding: 28px 34px 18px; border-bottom: 1px solid #102a43; }
 .preview-academic-header .preview-header { border: 0; padding: 0; }
 .preview-academic-body { padding: 18px 34px; }
 .preview-academic-body .preview-section { margin: 0 0 15px; }
-.preview-academic-body .preview-section h3 { padding-bottom: 5px; border-bottom: 1px solid #d9e2ec; color: #102a43; }
+.preview-academic-body .preview-section h2 { padding-bottom: 5px; border-bottom: 1px solid #d9e2ec; color: #102a43; }
 .preview-creative-header { padding: 28px 30px 22px; color: white; background: #102a43; }
 .preview-creative-header .preview-header h1, .preview-creative-header .preview-professional-title { color: white; }
 .preview-creative-header .preview-professional-title { color: #8ce5d8; }
@@ -1024,11 +1024,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .preview-creative-grid { display: grid; grid-template-columns: 34% 1fr; gap: 21px; padding: 23px 28px; }
 .preview-creative-grid > aside { padding-right: 14px; border-right: 1px solid #d9e2ec; }
 .preview-creative-grid .preview-section { margin-bottom: 16px; }
-.preview-creative-grid .preview-section h3 { color: #0f766e; }
+.preview-creative-grid .preview-section h2 { color: #0f766e; }
 .preview-compact-header { padding: 18px 25px 12px; border-bottom: 1px solid #d9e2ec; }
 .preview-compact-body { padding: 12px 25px; }
 .preview-compact-body .preview-section { margin: 0 0 10px; }
-.preview-compact-body .preview-section h3 { margin-bottom: 5px; font-size: 8px; }
+.preview-compact-body .preview-section h2 { margin-bottom: 5px; font-size: 8px; }
 .preview-compact-body .preview-entry { margin-top: 5px; }
 .preview-compact-body .preview-entry p, .preview-compact-body .preview-section > p { font-size: 8px; line-height: 1.4; }
 .preview-compact-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
@@ -1541,7 +1541,7 @@ input,textarea,select { border-radius:9px; }
 }
 
 .template-grid-clean{align-items:start;gap:22px}.template-card-visual{position:relative;display:block;width:100%;padding:0;border:1px solid #e3e8f1;border-radius:13px;overflow:hidden;text-align:initial;cursor:pointer;background:#fff;transition:transform .18s,border-color .18s,box-shadow .18s}.template-card-visual:hover{transform:translateY(-4px);border-color:#9bb5f4;box-shadow:0 16px 32px rgba(30,58,105,.12)}.template-card-visual .template-card-preview{aspect-ratio:.76;height:auto;min-height:0;overflow:hidden;padding:15px 13px 0;background:linear-gradient(145deg,#f5f7fb,#edf1f8)}.template-card-visual .resume-preview{width:100%;min-height:0;transform-origin:top center;box-shadow:0 4px 14px rgba(22,39,69,.10)}.template-lock{position:absolute;top:11px;right:11px;display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid #dbe3f4;border-radius:20px;color:#43557a;background:rgba(255,255,255,.95);box-shadow:0 3px 10px rgba(24,42,78,.08);font-size:8px;font-weight:800;letter-spacing:.7px}.template-card-locked .template-card-preview{filter:saturate(.76)}.template-premium-note{display:flex;align-items:center;gap:9px;width:fit-content;margin:22px auto 0;padding:11px 15px;border:1px solid #e1e8f8;border-radius:9px;color:#4c5d7d;background:#fff;font-size:11px}.template-premium-note svg{color:#9264d9}.template-loading{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;color:#7d899c;font-size:10px}.templates-gallery .templates-heading{margin-bottom:24px}@media(max-width:650px){.template-grid-clean{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.template-card-visual .template-card-preview{padding:8px 7px 0}}
-.preview-premium-layout{min-height:100%;background:#fff}.preview-premium-top{padding:22px 24px 17px}.preview-premium-content{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(110px,.8fr);gap:20px;padding:17px 24px 24px}.preview-premium-aside{padding-left:14px;border-left:1px solid #e6eaf0}.preview-premium-modern-serif .preview-premium-top{border-bottom:3px solid #a98b61}.preview-premium-modern-serif .preview-header h1{font-family:Georgia,serif;font-weight:500;color:#24344b}.preview-premium-modern-serif .preview-section h3{color:#9a784c;font-family:Georgia,serif;letter-spacing:1.2px}.preview-premium-midnight{color:#e8edf7;background:#17243b}.preview-premium-midnight .preview-premium-top{background:linear-gradient(125deg,#1c2e4e,#263f66);border-bottom:3px solid #80a8e8}.preview-premium-midnight .preview-header h1,.preview-premium-midnight .preview-professional-title{color:#fff}.preview-premium-midnight .resume-preview-contact,.preview-premium-midnight .preview-summary,.preview-premium-midnight .preview-entry p,.preview-premium-midnight .preview-entry-heading span{color:#c4d0e2}.preview-premium-midnight .preview-premium-aside{border-color:#40516c}.preview-premium-midnight .preview-section h3{color:#a9c7f5;border-color:#526989}.preview-premium-midnight .preview-entry-heading strong,.preview-premium-midnight .preview-skills span{color:#edf3ff}.preview-premium-midnight .preview-skills span{border-color:#536b8d;background:#263b5c}.preview-premium-editorial .preview-premium-top{padding-top:28px;border-top:8px solid #283f5f}.preview-premium-editorial .preview-header{display:block}.preview-premium-editorial .preview-header h1{font-family:Georgia,serif;font-size:2.1em;font-weight:500}.preview-premium-editorial .preview-section h3{text-transform:uppercase;letter-spacing:1.6px;color:#344c6b}.preview-premium-signature .preview-premium-top{background:#f5f2ed;border-bottom:1px solid #d8c9b8}.preview-premium-signature .preview-header h1{color:#314b45;font-family:Georgia,serif;font-weight:600}.preview-premium-signature .preview-section h3{color:#54766c}.preview-premium-signature .preview-premium-aside{border-left:2px solid #d9e4dd}.preview-premium-layout .preview-section{margin-bottom:15px}.preview-premium-layout .preview-section h3{font-size:9px;padding-bottom:5px;border-bottom:1px solid currentColor}.preview-premium-layout .preview-entry p,.preview-premium-layout .preview-summary{font-size:8px;line-height:1.5}.preview-premium-layout .preview-skills{display:flex;flex-wrap:wrap;gap:4px}.preview-premium-layout .preview-skills span{font-size:7px;padding:3px 5px;border-radius:3px}
+.preview-premium-layout{min-height:100%;background:#fff}.preview-premium-top{padding:22px 24px 17px}.preview-premium-content{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(110px,.8fr);gap:20px;padding:17px 24px 24px}.preview-premium-aside{padding-left:14px;border-left:1px solid #e6eaf0}.preview-premium-modern-serif .preview-premium-top{border-bottom:3px solid #a98b61}.preview-premium-modern-serif .preview-header h1{font-family:Georgia,serif;font-weight:500;color:#24344b}.preview-premium-modern-serif .preview-section h2{color:#9a784c;font-family:Georgia,serif;letter-spacing:1.2px}.preview-premium-midnight{color:#e8edf7;background:#17243b}.preview-premium-midnight .preview-premium-top{background:linear-gradient(125deg,#1c2e4e,#263f66);border-bottom:3px solid #80a8e8}.preview-premium-midnight .preview-header h1,.preview-premium-midnight .preview-professional-title{color:#fff}.preview-premium-midnight .resume-preview-contact,.preview-premium-midnight .preview-summary,.preview-premium-midnight .preview-entry p,.preview-premium-midnight .preview-entry-heading span{color:#c4d0e2}.preview-premium-midnight .preview-premium-aside{border-color:#40516c}.preview-premium-midnight .preview-section h2{color:#a9c7f5;border-color:#526989}.preview-premium-midnight .preview-entry-heading strong,.preview-premium-midnight .preview-skills span{color:#edf3ff}.preview-premium-midnight .preview-skills span{border-color:#536b8d;background:#263b5c}.preview-premium-editorial .preview-premium-top{padding-top:28px;border-top:8px solid #283f5f}.preview-premium-editorial .preview-header{display:block}.preview-premium-editorial .preview-header h1{font-family:Georgia,serif;font-size:2.1em;font-weight:500}.preview-premium-editorial .preview-section h2{text-transform:uppercase;letter-spacing:1.6px;color:#344c6b}.preview-premium-signature .preview-premium-top{background:#f5f2ed;border-bottom:1px solid #d8c9b8}.preview-premium-signature .preview-header h1{color:#314b45;font-family:Georgia,serif;font-weight:600}.preview-premium-signature .preview-section h2{color:#54766c}.preview-premium-signature .preview-premium-aside{border-left:2px solid #d9e4dd}.preview-premium-layout .preview-section{margin-bottom:15px}.preview-premium-layout .preview-section h2{font-size:9px;padding-bottom:5px;border-bottom:1px solid currentColor}.preview-premium-layout .preview-entry p,.preview-premium-layout .preview-summary{font-size:8px;line-height:1.5}.preview-premium-layout .preview-skills{display:flex;flex-wrap:wrap;gap:4px}.preview-premium-layout .preview-skills span{font-size:7px;padding:3px 5px;border-radius:3px}
 .settings-page{max-width:1040px;margin:0 auto;animation:page-in .28s ease both}.settings-page-heading{display:flex;justify-content:space-between;align-items:center;margin:3px 0 26px}.settings-page-heading h1{margin:6px 0 4px;font-family:Manrope,sans-serif;font-size:27px;letter-spacing:-.7px}.settings-page-heading p{margin:0;color:var(--muted);font-size:12px}.settings-heading-icon{width:48px;height:48px;display:grid;place-items:center;border:1px solid #dce6fb;border-radius:13px;color:#315ee8;background:#eef3ff}.settings-layout{display:grid;grid-template-columns:minmax(210px,.72fr) minmax(0,1.8fr);gap:18px;align-items:start}.settings-side-card,.settings-main-card{border:1px solid #e5eaf2;border-radius:14px;background:#fff;box-shadow:0 7px 22px rgba(25,45,82,.04)}.settings-side-card{padding:22px 20px}.settings-side-icon,.settings-card-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:11px;color:#315ee8;background:#eef3ff}.settings-side-card h2{margin:15px 0 7px;font-size:14px;font-weight:750}.settings-side-card p{margin:0;color:#738097;font-size:11px;line-height:1.7}.settings-side-divider{height:1px;margin:20px 0 15px;background:#edf0f5}.settings-security-status{display:flex;align-items:center;gap:9px}.settings-security-status>span{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;color:#18804f;background:#e9f8ef}.settings-security-status strong,.settings-security-status small{display:block}.settings-security-status strong{font-size:10px}.settings-security-status small{margin-top:3px;color:#8a95a7;font-size:9px}.settings-main-card{padding:24px 26px}.settings-card-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:21px}.settings-card-heading h2{margin:5px 0 4px;font-size:17px;letter-spacing:-.3px}.settings-card-heading p{margin:0;color:#596579;font-size:11px}.settings-password-field{margin-bottom:15px}.settings-password-input{position:relative;display:flex;align-items:center}.settings-password-input input{width:100%;min-height:43px;padding:0 44px 0 12px;border:1px solid #dfe5ef;border-radius:8px;color:#25334b;background:#fff;font-size:12px;outline:none}.settings-password-input input:focus{border-color:#8da8f2;box-shadow:0 0 0 3px rgba(65,105,235,.09)}.settings-password-input button{position:absolute;right:6px;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:7px;color:#8793a7;background:transparent;cursor:pointer}.settings-password-input button:hover{color:#315ee8;background:#f1f4fc}.settings-password-divider{height:1px;margin:20px 0;background:#edf0f5}.settings-password-hint{display:flex;align-items:center;gap:8px;margin:2px 0 18px;color:#78859a;font-size:10px}.settings-password-hint svg{color:#8c6bd1}.settings-form-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:19px;padding-top:17px;border-top:1px solid #edf0f5}.settings-form-footer>span{display:flex;align-items:center;gap:7px;color:#5f6b80;font-size:9px}@media(max-width:760px){.settings-layout{grid-template-columns:1fr}.settings-side-card{display:none}.settings-main-card{padding:19px 16px}.settings-form-footer{align-items:flex-start;flex-direction:column}}
 
 /* Clean, compact navigation and reliable account-menu stacking */
@@ -1617,14 +1617,14 @@ input,textarea,select { border-radius:9px; }
 .templates-gallery .resume-preview-compact .preview-professional-title { font-size: 15px; }
 .templates-gallery .resume-preview-compact .resume-preview-contact { font-size: 10px; line-height: 1.5; }
 .templates-gallery .resume-preview-compact .preview-section { margin-top: 17px; }
-.templates-gallery .resume-preview-compact .preview-section h3 { font-size: 12px; line-height: 1.35; }
+.templates-gallery .resume-preview-compact .preview-section h2 { font-size: 12px; line-height: 1.35; }
 .templates-gallery .resume-preview-compact .preview-summary,
 .templates-gallery .resume-preview-compact .preview-entry p,
 .templates-gallery .resume-preview-compact .preview-entry-heading strong,
 .templates-gallery .resume-preview-compact .preview-entry-heading span,
 .templates-gallery .resume-preview-compact .preview-skills span { font-size: 11px; line-height: 1.5; }
 .templates-gallery .resume-preview-compact .preview-entry { margin-bottom: 10px; }
-.templates-gallery .resume-preview-compact .preview-premium-layout .preview-section h3 { font-size: 12px; }
+.templates-gallery .resume-preview-compact .preview-premium-layout .preview-section h2 { font-size: 12px; }
 @media (max-width: 900px) {
   .templates-gallery .template-card-preview .resume-preview,
   .templates-gallery .template-card-preview .resume-preview-compact { transform: translateX(-50%) scale(.44); }

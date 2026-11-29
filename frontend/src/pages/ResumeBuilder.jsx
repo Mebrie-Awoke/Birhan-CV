@@ -204,6 +204,12 @@ export default function ResumeBuilder() {
         return
       }
     }
+    const incompleteCertification = resume.certifications.some((item) => (item.name?.trim() || item.issuer?.trim()) && (!item.name?.trim() || !item.issuer?.trim()))
+    if (incompleteCertification) {
+      setError('Each certification needs both a certification name and an issuing organization.')
+      setActiveSection('credentials')
+      return
+    }
     setSaving(true)
     setError('')
     try {

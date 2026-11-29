@@ -103,7 +103,7 @@ export default function SettingsPage() {
           </section>
 
           <section className="settings-session-card">
-            <div><strong>Sign out</strong><pEnd>End your current session on this device.</pEnd></div>
+            <div><strong>Sign out</strong><p className="settings-session-description">End your current session on this device.</p></div>
             <button className="settings-signout-button" type="button" onClick={signOut}><LogOut size={14} /> Sign out</button>
           </section>
         </div>

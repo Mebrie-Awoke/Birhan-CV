@@ -62,8 +62,12 @@ class PasswordResetStatusAPIView(APIView):
         if not record:
             return Response({"status": "pending"})
         status = record.get("status", "pending")
-        if status == "approved" and record.get("approved_expires_at") and record["approved_expires_at"] <= datetime.now(timezone.utc):
-            return Response({"status": "expired"})
+        expires_at = record.get("approved_expires_at")
+        if status == "approved" and expires_at:
+            if expires_at.tzinfo is None:
+                expires_at = expires_at.replace(tzinfo=timezone.utc)
+            if expires_at <= datetime.now(timezone.utc):
+                return Response({"status": "expired"})
         return Response({"status": status})
 
 

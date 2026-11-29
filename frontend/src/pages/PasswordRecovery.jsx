@@ -86,9 +86,9 @@ export default function PasswordRecovery() {
 
   return (
     <main className="auth-minimal-page">
-      <Link to="/" className="auth-minimal-brand" aria-label="Prospira home">
-        <span className="auth-minimal-mark" aria-hidden="true"><svg viewBox="0 0 48 48" width="25" height="25" fill="none"><path d="M24 4.5 29.3 18.7 43.5 24 29.3 29.3 24 43.5 18.7 29.3 4.5 24 18.7 18.7 24 4.5Z" stroke="currentColor" strokeWidth="3" strokeLinejoin="round"/><path d="m38 5 .9 3.1 3.1.9-3.1.9L38 13l-.9-3.1L34 9l3.1-.9L38 5Z" stroke="currentColor" strokeWidth="1.7"/></svg></span>
-        <span>Prospira</span>
+      <Link to="/" className="auth-minimal-brand" aria-label="Birhan home">
+        <span className="auth-minimal-mark" aria-hidden="true">B</span>
+        <span>Birhan</span>
       </Link>
       <section className="auth-minimal-card">
         <header className="auth-minimal-heading">
@@ -128,7 +128,7 @@ export default function PasswordRecovery() {
         ) : null}
         {status !== 'completed' && !rejected && !expired && <Link className="auth-minimal-back" to="/login">Back to sign in</Link>}
       </section>
-      <p className="auth-minimal-footer">© {new Date().getFullYear()} Prospira</p>
+      <p className="auth-minimal-footer">© {new Date().getFullYear()} Birhan</p>
     </main>
   )
 }

@@ -32,7 +32,8 @@ export default function AppShell() {
     return () => { document.removeEventListener('pointerdown', closeMenu); document.removeEventListener('keydown', closeMenu) }
   }, [])
   useEffect(() => { setMobileOpen(false); setMenuOpen(false) }, [location.pathname])
-  return <div className="app-frame">\n    <a className="skip-link" href="#main-content">Skip to main content</a>
+  return <div className="app-frame">
+    <a className="skip-link" href="#main-content">Skip to main content</a>
     {mobileOpen && <button className="mobile-backdrop" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
     <aside className={'sidebar' + (mobileOpen ? ' sidebar-open' : '')}>
       <NavLink to="/" className="brand-lockup" onClick={() => setMobileOpen(false)}>

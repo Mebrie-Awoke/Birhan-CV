@@ -30,7 +30,7 @@ class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
-    console.error('Prospira interface error:', error, info)
+    console.error('Birhan interface error:', error, info)
   }
 
   render() {

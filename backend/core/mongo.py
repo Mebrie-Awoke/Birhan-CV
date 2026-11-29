@@ -8,7 +8,7 @@ from pymongo import MongoClient,ASCENDING,DESCENDING
 def get_client():
     uri=os.getenv("MONGODB_URI","").strip()
     if not uri: raise ImproperlyConfigured("MONGODB_URI is required. Configure your MongoDB Atlas connection string.")
-    return MongoClient(uri,appname="Prospira",serverSelectionTimeoutMS=8000,connectTimeoutMS=8000,socketTimeoutMS=20000,maxPoolSize=int(os.getenv("MONGODB_MAX_POOL_SIZE","50")),minPoolSize=int(os.getenv("MONGODB_MIN_POOL_SIZE","0")),retryWrites=True,tz_aware=True)
+    return MongoClient(uri,appname="Birhan",serverSelectionTimeoutMS=8000,connectTimeoutMS=8000,socketTimeoutMS=20000,maxPoolSize=int(os.getenv("MONGODB_MAX_POOL_SIZE","50")),minPoolSize=int(os.getenv("MONGODB_MIN_POOL_SIZE","0")),retryWrites=True,tz_aware=True)
 
 def get_db():
     name=os.getenv("MONGODB_DATABASE","prospira").strip()

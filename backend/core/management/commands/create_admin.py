@@ -7,7 +7,7 @@ from core.mongo import collections, ensure_indexes
 
 
 class Command(BaseCommand):
-    help = "Create or promote a Prospira administrator in MongoDB."
+    help = "Create or promote a Birhan administrator in MongoDB."
 
     def add_arguments(self, parser):
         parser.add_argument("--username", required=True)

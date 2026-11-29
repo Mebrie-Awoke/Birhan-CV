@@ -22,7 +22,7 @@ function Experience({ entries = [], education = false }) {
     <div className="preview-entry" key={`${entry.employer || entry.institution || entry.role || entry.degree}-${index}`}>
       <div className="preview-entry-heading">
         <strong>{[entry[fields[0]], entry[fields[1]]].filter(Boolean).join(' · ')}</strong>
-        {(entry.start_date || entry.end_date) && <span>{[entry.start_date, entry.end_date].filter(Boolean).join(' – ')}</span>}
+        {(entry.start_date || entry.end_date || (!education && entry.currently_working)) && <span>{[entry.start_date, (!education && entry.currently_working) ? 'Present' : entry.end_date].filter(Boolean).join(' – ')}</span>}
       </div>
       {entry.description && <p>{entry.description}</p>}
     </div>

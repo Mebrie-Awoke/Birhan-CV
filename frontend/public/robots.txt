@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://birhancv.vercel.app/sitemap.xml

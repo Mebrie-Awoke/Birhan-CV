@@ -100,10 +100,17 @@ export default function PasswordRecovery() {
         {rejected && <div className="auth-minimal-error" role="alert"><XCircle size={17} /> Your password reset request was rejected. Please contact the administrator if you need help.</div>}
         {expired && <div className="auth-minimal-error" role="alert">The approval has expired. Please submit a new password reset request.</div>}
         {status === 'approved' && <div className="auth-minimal-feedback" role="status"><CheckCircle2 size={17} /> Approved. You can now create your new password.</div>}
-        {success && <div className="auth-minimal-feedback" role="status">{success}</div>}
+        {success && status !== 'completed' && <div className="auth-minimal-feedback" role="status">{success}</div>}
         {error && <div className="auth-minimal-error" role="alert">{error}</div>}
 
-        {status === 'approved' ? (
+        {status === 'completed' ? (
+          <div className="password-reset-complete" role="status">
+            <span className="password-reset-success-icon"><CheckCircle2 size={27} strokeWidth={2.1} /></span>
+            <p>{success || 'Your password has been updated. You can now sign in.'}</p>
+            <Link className="auth-minimal-submit password-reset-login" to="/login">Back to sign in</Link>
+            <button type="button" className="password-reset-secondary" onClick={() => { sessionStorage.removeItem(TRACKING_KEY); localStorage.removeItem(TRACKING_KEY); setTrackingToken(''); setStatus('idle'); setSuccess(''); setError(''); setPassword(''); setConfirmPassword('') }}>Submit another request</button>
+          </div>
+        ) : status === 'approved' ? (
           <form className="auth-minimal-form" onSubmit={submit}>
             <label className="auth-minimal-field"><span>New password</span><input type="password" autoComplete="new-password" minLength={8} placeholder="At least 8 characters" value={password} onChange={e => setPassword(e.target.value)} required /></label>
             <label className="auth-minimal-field"><span>Confirm new password</span><input type="password" autoComplete="new-password" minLength={8} placeholder="Re-enter your password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required /></label>
@@ -115,8 +122,8 @@ export default function PasswordRecovery() {
             <button type="submit" className="auth-minimal-submit" disabled={busy}>{busy && <LoaderCircle className="spin" size={16} />}{busy ? 'Please wait…' : 'Send reset request'}</button>
           </form>
         ) : null}
-        {(rejected || expired || status === 'completed') && <button type="button" className="auth-minimal-submit" onClick={() => { sessionStorage.removeItem(TRACKING_KEY); setTrackingToken(''); setStatus('idle'); setSuccess(''); setError(''); setPassword(''); setConfirmPassword('') }}>Submit another request</button>}
-        <Link className="auth-minimal-back" to="/login">Back to sign in</Link>
+        {(rejected || expired) && <button type="button" className="auth-minimal-submit" onClick={() => { sessionStorage.removeItem(TRACKING_KEY); localStorage.removeItem(TRACKING_KEY); setTrackingToken(''); setStatus('idle'); setSuccess(''); setError(''); setPassword(''); setConfirmPassword('') }}>Submit another request</button>}
+        {status !== 'completed' && <Link className="auth-minimal-back" to="/login">Back to sign in</Link>}
       </section>
       <p className="auth-minimal-footer">© {new Date().getFullYear()} Prospira</p>
     </main>

@@ -21,7 +21,14 @@ MIDDLEWARE=["corsheaders.middleware.CorsMiddleware","django.middleware.security.
 # Ephemeral SQLite alias only for Django internals/tests; no product data is stored here.
 DATABASES={"default":{"ENGINE":"django.db.backends.sqlite3","NAME":":memory:"}}
 DEFAULT_AUTO_FIELD="django.db.models.BigAutoField"
-CORS_ALLOWED_ORIGINS=[x.strip() for x in os.getenv("CORS_ALLOWED_ORIGINS","http://localhost:5173").split(",") if x.strip()]
+configured_cors_origins = [x.strip().rstrip("/") for x in os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173").split(",") if x.strip()]
+# Keep the current and previous Birhan production domains allowed during the domain transition.
+trusted_frontend_origins = [
+    "https://birhancv.vercel.app",
+    "https://birhanhq.vercel.app",
+    "https://prospira-src.vercel.app",
+]
+CORS_ALLOWED_ORIGINS = list(dict.fromkeys(configured_cors_origins + trusted_frontend_origins))
 SECURE_PROXY_SSL_HEADER=("HTTP_X_FORWARDED_PROTO","https")
 SECURE_SSL_REDIRECT=not DEBUG;SESSION_COOKIE_SECURE=not DEBUG;CSRF_COOKIE_SECURE=not DEBUG
 if not DEBUG:SECURE_HSTS_SECONDS=31536000;SECURE_HSTS_INCLUDE_SUBDOMAINS=True;SECURE_HSTS_PRELOAD=True

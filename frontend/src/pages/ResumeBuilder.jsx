@@ -39,7 +39,7 @@ const sections = [
 ]
 
 const experienceFields = [
-  ['role', 'Job title'], ['employer', 'Employer'], ['start_date', 'Start date'], ['currently_working', 'I currently work here'], ['end_date', 'End date'],
+  ['role', 'Job title'], ['employer', 'Employer'], ['start_date', 'Start date'], ['end_date', 'End date'], ['currently_working', 'I currently work here'],
 ]
 const educationFields = [
   ['degree', 'Degree or qualification'], ['institution', 'Institution'], ['start_date', 'Start date'], ['end_date', 'End date'],
@@ -66,7 +66,7 @@ function EntryList({ title, items, fields, onChange, onAdd, onRemove, addLabel }
           <div className="builder-fields-grid">
             {fields.map(([key, label]) => key === 'currently_working' ? (
               <label className="field-checkbox" key={key}>
-                <input type="checkbox" checked={Boolean(entry.currently_working)} onChange={(event) => { onChange(index, key, event.target.checked); if (event.target.checked) onChange(index, 'end_date', '') }} />
+                <input className="current-work-checkbox" type="checkbox" checked={Boolean(entry.currently_working)} onChange={(event) => onChange(index, key, event.target.checked)} />
                 <span>{label}</span>
               </label>
             ) : (
@@ -131,7 +131,9 @@ export default function ResumeBuilder() {
     setSaved(false)
   }
   function updateEntry(group, index, key, value) {
-    update(group, resume[group].map((entry, itemIndex) => itemIndex === index ? { ...entry, [key]: value } : entry))
+    update(group, resume[group].map((entry, itemIndex) => itemIndex === index
+      ? { ...entry, [key]: value, ...(key === 'currently_working' && value ? { end_date: '' } : {}) }
+      : entry))
   }
   function changeTextItem(group, index, value) {
     update(group, resume[group].map((item, itemIndex) => itemIndex === index ? value : item))

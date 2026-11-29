@@ -109,12 +109,11 @@ class ResumePDFAPIView(APIView):
             allowed, quota = consume_free_allowance(request.user.id, "resume_export")
             if not allowed:
                 reset = quota.get("resets_at")
-                message = "Your free PDF export has been used. Your next export is available in 30 days."
-                if reset:
-                    message = f"Your next free PDF export is available on {reset.strftime('%b %d, %Y')}."
+                reset_text = f" Your allowance resets on {reset.strftime('%B %d, %Y')}." if reset else " Your allowance will reset after the current 30-day period."
                 return Response({
                     "code": "free_tier_limit",
-                    "detail": f"{message} Upgrade to Prospira Premium for continued PDF exports.",
+                    "feature": "resume_export",
+                    "detail": "You’ve reached your monthly free-plan PDF export limit." + reset_text + " Wait until your allowance resets or upgrade to Prospira Premium to export resumes now.",
                     "usage": quota,
                 }, status=429)
         response=HttpResponse(content,content_type="application/pdf")

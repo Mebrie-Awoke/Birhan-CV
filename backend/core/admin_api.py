@@ -1,4 +1,4 @@
-"""Privileged administration API for the Prospira control plane."""
+"""Privileged administration API for the Birhan control plane."""
 from datetime import datetime, timedelta, timezone
 from bson import ObjectId
 from rest_framework.permissions import IsAdminUser

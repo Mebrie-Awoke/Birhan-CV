@@ -1,4 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
   <rect width="48" height="48" rx="13" fill="#263f60"/>
-  <text x="24" y="34" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="800">B</text>
+  <g transform="translate(0 1) scale(.75)">
+    <path d="M15 28.5a17 17 0 0 1 34 0" stroke="#F5B82E" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M32 5v7M17.8 11.2l4.4 5M46.2 11.2l-4.4 5M8 24h8M48 24h8" stroke="#F5B82E" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M7 39.5c9.3-8.5 17.2-10.4 25-7.8 5.2 1.8 8.4 5.5 8.4 9.3 0 3.1-2.2 5.8-6.2 8.2L24 56h31" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M7 39.5c9.3-8.5 17.2-10.4 25-7.8 5.2 1.8 8.4 5.5 8.4 9.3 0 3.1-2.2 5.8-6.2 8.2" stroke="#F5B82E" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
 </svg>

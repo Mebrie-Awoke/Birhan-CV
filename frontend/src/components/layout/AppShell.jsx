@@ -36,8 +36,8 @@ export default function AppShell() {
     {mobileOpen && <button className="mobile-backdrop" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
     <aside className={'sidebar' + (mobileOpen ? ' sidebar-open' : '')}>
       <NavLink to="/" className="brand-lockup" onClick={() => setMobileOpen(false)}>
-        <span className="brand-mark"><FileText size={19} strokeWidth={2} /></span>
-        <span><strong>Prospira</strong><small>Career workspace</small></span>
+        <span className="brand-mark birhan-app-mark" aria-hidden="true">B</span>
+        <span><strong>Birhan</strong><small>Career workspace</small></span>
         <button className="mobile-close icon-button" aria-label="Close navigation" onClick={event => { event.preventDefault(); setMobileOpen(false) }}><X size={18} /></button>
       </NavLink>
       <div className="sidebar-section-label">WORKSPACE</div>
@@ -46,7 +46,7 @@ export default function AppShell() {
       </nav>
       {isStaff && <div className="sidebar-management"><div className="sidebar-section-label">MANAGEMENT</div><NavLink to="/admin" className={({ isActive }) => 'side-link' + (isActive ? ' active' : '')} onClick={() => setMobileOpen(false)}><ShieldCheck size={17} strokeWidth={1.9} /><span>Administration</span></NavLink></div>}
       <div className="sidebar-spacer" />
-      <div className="sidebar-foot">PROSPIRA</div>
+      <div className="sidebar-foot">BIRHAN</div>
     </aside>
     <main className="main-column" id="main-content" tabIndex="-1">
       <header className="topbar">

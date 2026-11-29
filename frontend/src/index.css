@@ -2154,3 +2154,96 @@ input,textarea,select { border-radius:9px; }
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Job matcher resume source and document upload */
+.job-match-source-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 12px;
+  border: 1px solid #dce3ec;
+  border-radius: 8px;
+  background: #f6f8fb;
+}
+.job-match-source-switch button {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 6px;
+  color: #526174;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.job-match-source-switch button.active {
+  color: #173d70;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(16, 42, 67, .12);
+}
+.job-match-upload {
+  padding: 16px;
+  border: 1px dashed #aebdce;
+  border-radius: 9px;
+  background: #f9fbfd;
+}
+.job-match-upload-drop {
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #294e78;
+  text-align: center;
+  cursor: pointer;
+}
+.job-match-upload-drop strong { color: #24364b; font-size: 14px; }
+.job-match-upload-drop > span:not(.job-match-upload-action) { color: #596779; font-size: 12px; }
+.job-match-upload-action {
+  margin-top: 5px;
+  padding: 8px 15px;
+  border: 1px solid #b8c7d8;
+  border-radius: 6px;
+  color: #173d70;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 650;
+}
+.job-match-upload-help {
+  margin: 12px 0 0;
+  color: #596779;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.job-match-file-selected {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 70px;
+  padding: 12px;
+  border: 1px solid #dce5ef;
+  border-radius: 7px;
+  color: #294e78;
+  background: #fff;
+}
+.job-match-file-selected > span { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.job-match-file-selected strong { overflow-wrap: anywhere; color: #24364b; font-size: 12px; }
+.job-match-file-selected small { color: #596779; font-size: 11px; }
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.visually-hidden:focus-visible + .job-match-upload-drop {
+  outline: 3px solid #155eef;
+  outline-offset: 3px;
+}

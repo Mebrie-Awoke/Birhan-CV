@@ -49,11 +49,11 @@ def _register_fonts():
     for regular, bold in candidates:
         if Path(regular).is_file() and Path(bold).is_file():
             try:
-                if "ProspiraSans" not in pdfmetrics.getRegisteredFontNames():
-                    pdfmetrics.registerFont(TTFont("ProspiraSans", regular))
-                    pdfmetrics.registerFont(TTFont("ProspiraSans-Bold", bold))
+                if "BirhanSans" not in pdfmetrics.getRegisteredFontNames():
+                    pdfmetrics.registerFont(TTFont("BirhanSans", regular))
+                    pdfmetrics.registerFont(TTFont("BirhanSans-Bold", bold))
                 UNICODE_FONT_AVAILABLE = True
-                return "ProspiraSans", "ProspiraSans-Bold"
+                return "BirhanSans", "BirhanSans-Bold"
             except (OSError, ValueError):
                 continue
     return "Helvetica", "Helvetica-Bold"

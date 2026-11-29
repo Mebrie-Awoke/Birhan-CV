@@ -20,7 +20,7 @@ function Brand() {
 
 function ResumeMockup() {
   return (
-    <div className="landing-preview-wrap" aria-label="Preview of a professionally formatted resume">
+    <div className="landing-preview-wrap" role="img" aria-label="Illustration of a professionally formatted resume with profile, experience, education and skills sections">
       <div className="landing-preview-glow" />
       <div className="landing-resume-paper">
         <div className="mock-resume-header">
@@ -42,7 +42,7 @@ function ResumeMockup() {
 
 export default function LandingPage() {
   return (
-    <main className="landing-page">
+    <main className="landing-page">\n      <a className="skip-link" href="#main-content">Skip to main content</a>
       <header className="public-header">
         <div className="public-nav-inner">
           <Brand />
@@ -58,7 +58,7 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <section className="landing-hero">
+      <section className="landing-hero" id="main-content" tabIndex="-1">
         <div className="landing-hero-inner">
           <div className="landing-hero-copy">
             <span className="landing-eyebrow"><span /> A more considered way to build your career story</span>

@@ -894,7 +894,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .mock-contact { margin-top: 13px; color: #52677f; font-size: 7px; }
 .mock-rule { height: 1px; margin: 16px 0 17px; background: #d9e2ec; }
 .mock-section { margin-top: 15px; }
-.mock-section h4 { margin: 0 0 8px; color: #0f9488; font-size: 8px; font-weight: 800; letter-spacing: 1.4px; }
+.mock-section-heading { margin: 0 0 8px; color: #0f9488; font-size: 8px; font-weight: 800; letter-spacing: 1.4px; }
 .mock-section p { margin: 0; color: #526d82; font-size: 8px; line-height: 1.65; }
 .mock-entry { display: grid; gap: 4px; margin-top: 9px; }
 .mock-entry b { color: #243b53; font-size: 8px; }

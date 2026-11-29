@@ -64,10 +64,15 @@ function EntryList({ title, items, fields, onChange, onAdd, onRemove, addLabel }
         <section className="builder-entry" key={index}>
           <div className="builder-entry-heading"><strong>{title} {index + 1}</strong><button className="entry-remove" type="button" onClick={() => onRemove(index)} aria-label={`Remove ${title.toLowerCase()} ${index + 1}`}><Trash2 size={15} /> Remove</button></div>
           <div className="builder-fields-grid">
-            {fields.map(([key, label]) => (
+            {fields.map(([key, label]) => key === 'currently_working' ? (
+              <label className="field-checkbox" key={key}>
+                <input type="checkbox" checked={Boolean(entry.currently_working)} onChange={(event) => { onChange(index, key, event.target.checked); if (event.target.checked) onChange(index, 'end_date', '') }} />
+                <span>{label}</span>
+              </label>
+            ) : (
               <label className={`field ${key === 'description' ? 'field-full' : ''}`} key={key}>
                 <span>{label}</span>
-                {key === 'description' ? <textarea rows={4} value={entry[key] || ''} onChange={(event) => onChange(index, key, event.target.value)} /> : key === 'currently_working' ? <span className="field-checkbox"><input type="checkbox" checked={Boolean(entry.currently_working)} onChange={(event) => { onChange(index, key, event.target.checked); if (event.target.checked) onChange(index, 'end_date', '') }} aria-label={`${label} for ${title.toLowerCase()} ${index + 1}`} /><span>{label}</span></span> : <input type={key.endsWith('_date') ? 'date' : 'text'} value={key === 'end_date' && entry.currently_working ? '' : (entry[key] || '')} disabled={key === 'end_date' && Boolean(entry.currently_working)} min={key === 'end_date' ? (entry.start_date || undefined) : undefined} max={key === 'start_date' ? (entry.end_date || undefined) : undefined} onChange={(event) => onChange(index, key, event.target.value)} aria-label={`${label} for ${title.toLowerCase()} ${index + 1}`} />}
+                {key === 'description' ? <textarea rows={4} value={entry[key] || ''} onChange={(event) => onChange(index, key, event.target.value)} /> : <input type={key.endsWith('_date') ? 'date' : 'text'} value={key === 'end_date' && entry.currently_working ? '' : (entry[key] || '')} disabled={key === 'end_date' && Boolean(entry.currently_working)} min={key === 'end_date' ? (entry.start_date || undefined) : undefined} max={key === 'start_date' ? (entry.end_date || undefined) : undefined} onChange={(event) => onChange(index, key, event.target.value)} aria-label={`${label} for ${title.toLowerCase()} ${index + 1}`} />}
               </label>
             ))}
           </div>

@@ -8,7 +8,7 @@ describe('getApiError', () => {
         status: 500,
         data: { detail: 'Traceback: database password unavailable' },
       },
-    })).toBe('Prospira is temporarily unavailable. Please try again in a few moments.')
+    })).toBe('Birhan is temporarily unavailable. Please try again in a few moments.')
   })
 
   it('explains duplicate email registration clearly', () => {
@@ -22,7 +22,7 @@ describe('getApiError', () => {
 
   it('provides a useful message when the API cannot be reached', () => {
     expect(getApiError({ code: 'ERR_NETWORK' })).toBe(
-      'We could not connect to Prospira. Check your internet connection and try again.',
+      'We could not connect to Birhan. Check your internet connection and try again.',
     )
   })
 
@@ -32,10 +32,10 @@ describe('getApiError', () => {
         status: 429,
         data: {
           code: 'free_tier_limit',
-          detail: 'Your free PDF export has been used. Upgrade to Prospira Premium.',
+          detail: 'Your free PDF export has been used. Upgrade to Birhan Premium.',
         },
       },
-    })).toBe('Your free PDF export has been used. Upgrade to Prospira Premium.')
+    })).toBe('Your free PDF export has been used. Upgrade to Birhan Premium.')
   })
 
   it('keeps genuine request throttling separate from plan limits', () => {

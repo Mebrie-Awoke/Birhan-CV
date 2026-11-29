@@ -38,6 +38,7 @@ button { color: inherit; }
 .sidebar { width: 236px; min-height: 100vh; flex: 0 0 236px; background: #fff; border-right: 1px solid var(--line); padding: 24px 16px 18px; display: flex; flex-direction: column; position: fixed; inset: 0 auto 0 0; z-index: 30; }
 .brand-lockup { min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 7px; color: var(--ink); }
 .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 38px; border-radius: 12px; color: #fff; background: var(--blue); box-shadow: 0 6px 15px rgba(21, 94, 239, .22); }
+.birhan-app-mark { font: 800 21px Manrope,sans-serif; letter-spacing: -1px; }
 .brand-lockup strong, .mobile-auth-brand strong { display: block; font-family: Manrope, sans-serif; font-size: 19px; font-weight: 800; line-height: 1.05; }
 .brand-lockup small { display: block; margin-top: 3px; font-size: 10px; color: var(--muted); }
 .side-nav { display: grid; gap: 5px; margin-top: 42px; }
@@ -860,6 +861,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .public-nav-inner { width: min(1160px, calc(100% - 64px)); min-height: 76px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
 .public-brand { display: inline-flex; align-items: center; gap: 10px; color: #102a43; font-family: Manrope, sans-serif; font-size: 23px; font-weight: 800; letter-spacing: -1.1px; }
 .public-brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; color: white; background: #102a43; }
+.birhan-brand-mark { font: 800 20px Manrope,sans-serif; letter-spacing: -1px; }
 .public-nav-links, .public-nav-actions { display: flex; align-items: center; gap: 30px; }
 .public-nav-links a, .public-login { color: #486581; font-size: 13px; font-weight: 600; transition: color .16s ease; }
 .public-nav-links a:hover, .public-login:hover { color: #0f9488; }
@@ -1354,7 +1356,7 @@ button, input, textarea, select { font-family: inherit; }
 @media(max-width:650px){.billing-account-details,.admin-payment-fields{grid-template-columns:1fr}.billing-payment-heading{flex-direction:column}.billing-manual-payment,.billing-payment-history{padding:17px}.billing-request-list article{align-items:flex-start;flex-direction:column}}
 
 
-/* Prospira visual refresh — refined surfaces, spacing, navigation and form controls. */
+/* Birhan visual refresh — refined surfaces, spacing, navigation and form controls. */
 :root {
   --ink: #17243b; --ink-soft: #47566f; --muted: #7b879b;
   --line: #e5eaf2; --line-strong: #d7dfeb; --blue: #315ee8;
@@ -1759,7 +1761,7 @@ input,textarea,select { border-radius:9px; }
 }
 
 
-/* Prospira authentication — editorial split-screen layout */
+/* Birhan authentication — editorial split-screen layout */
 .auth-split-screen {
   min-height: 100svh;
   display: grid;

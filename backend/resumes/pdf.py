@@ -248,7 +248,7 @@ def build_resume_pdf(resume):
                     dates = " – ".join(part for part in (item.get("issue_date", ""), "No expiration" if item.get("no_expiration") else item.get("expiration_date", "")) if part)
                     details = " | ".join(part for part in (dates, item.get("credential_id", "").strip()) if part)
                     url = item.get("credential_url", "").strip()
-                    value = "<br/>".join(part for part in (line, details, url) if part)
+                    value = " | ".join(part for part in (line, details, url) if part)
                 else:
                     value = " · ".join(part for part in (item.get("name", "").strip(), item.get("proficiency", "").strip()) if part)
             else:

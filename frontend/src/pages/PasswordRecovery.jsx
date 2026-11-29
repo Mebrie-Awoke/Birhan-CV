@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { LoaderCircle, CheckCircle2, Clock3, XCircle } from 'lucide-react'
+import { LoaderCircle, CheckCircle2, Clock3, XCircle, AlertCircle } from 'lucide-react'
 import { authApi } from '../api/auth'
 import { getApiError } from '../utils/apiErrors'
 
@@ -92,18 +92,23 @@ export default function PasswordRecovery() {
       </Link>
       <section className="auth-minimal-card">
         <header className="auth-minimal-heading">
-          <h1>{status === 'approved' ? 'Create a new password' : status === 'completed' ? 'Password updated' : 'Reset your password'}</h1>
-          <p>{status === 'approved' ? 'Your request was approved. Choose a new password below.' : status === 'completed' ? 'Your password has been changed successfully.' : 'Submit a request and watch this page for the administrator’s decision.'}</p>
+          <h1>{status === 'approved' ? 'Create a new password' : status === 'completed' ? 'Password updated' : rejected ? 'Request not approved' : expired ? 'Approval expired' : 'Reset your password'}</h1>
+          <p>{status === 'approved' ? 'Your request was approved. Choose a new password below.' : status === 'completed' ? 'Your password has been changed successfully.' : rejected ? 'You can submit a new request if you still need to reset your password.' : expired ? 'Your approval is no longer valid. Submit a new request to continue.' : 'Submit a request and watch this page for the administrator’s decision.'}</p>
         </header>
 
         {waiting && <div className="auth-minimal-feedback" role="status"><Clock3 size={17} /> Your request is waiting for administrator approval. This page checks for updates automatically.</div>}
-        {rejected && <div className="auth-minimal-error" role="alert"><XCircle size={17} /> Your password reset request was rejected. Please contact the administrator if you need help.</div>}
-        {expired && <div className="auth-minimal-error" role="alert">The approval has expired. Please submit a new password reset request.</div>}
         {status === 'approved' && <div className="auth-minimal-feedback" role="status"><CheckCircle2 size={17} /> Approved. You can now create your new password.</div>}
         {success && status !== 'completed' && <div className="auth-minimal-feedback" role="status">{success}</div>}
         {error && <div className="auth-minimal-error" role="alert">{error}</div>}
 
-        {status === 'completed' ? (
+        {(rejected || expired) ? (
+          <div className="password-reset-decision" role="status">
+            <span className="password-reset-decision-icon"><AlertCircle size={26} strokeWidth={2} /></span>
+            <p>{rejected ? 'Your password reset request was declined by the administrator.' : 'The one-hour password reset approval window has ended.'}</p>
+            <button type="button" className="auth-minimal-submit password-reset-retry" onClick={() => { sessionStorage.removeItem(TRACKING_KEY); localStorage.removeItem(TRACKING_KEY); setTrackingToken(''); setStatus('idle'); setSuccess(''); setError(''); setPassword(''); setConfirmPassword('') }}>Submit a new request</button>
+            <Link className="password-reset-secondary-link" to="/login">Back to sign in</Link>
+          </div>
+        ) : status === 'completed' ? (
           <div className="password-reset-complete" role="status">
             <span className="password-reset-success-icon"><CheckCircle2 size={27} strokeWidth={2.1} /></span>
             <Link className="auth-minimal-submit password-reset-login" to="/login">Back to sign in</Link>
@@ -121,8 +126,7 @@ export default function PasswordRecovery() {
             <button type="submit" className="auth-minimal-submit" disabled={busy}>{busy && <LoaderCircle className="spin" size={16} />}{busy ? 'Please wait…' : 'Send reset request'}</button>
           </form>
         ) : null}
-        {(rejected || expired) && <button type="button" className="auth-minimal-submit" onClick={() => { sessionStorage.removeItem(TRACKING_KEY); localStorage.removeItem(TRACKING_KEY); setTrackingToken(''); setStatus('idle'); setSuccess(''); setError(''); setPassword(''); setConfirmPassword('') }}>Submit another request</button>}
-        {status !== 'completed' && <Link className="auth-minimal-back" to="/login">Back to sign in</Link>}
+        {status !== 'completed' && !rejected && !expired && <Link className="auth-minimal-back" to="/login">Back to sign in</Link>}
       </section>
       <p className="auth-minimal-footer">© {new Date().getFullYear()} Prospira</p>
     </main>

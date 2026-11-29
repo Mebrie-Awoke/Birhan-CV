@@ -23,7 +23,7 @@ class ResumeAnalysisView(APIView):
         available, quota = check_free_allowance(request.user.id, feature)
         if not available:
             label = "job matches" if feature == "job_match" else "resume analyses"
-            return Response({"detail": f"You have used your 2 free {label} for this 30-day period.", "usage": quota}, status=429)
+            return Response({"code": "free_tier_limit", "feature": feature, "detail": f"You’ve reached your free-plan limit of 2 {label} per 30-day period. Wait until your allowance resets or upgrade to Prospira Premium to continue.", "usage": quota}, status=429)
         try:
             resume_text=extract_resume_text(v["resume_file"]) if v.get("resume_file") else v["resume_text"]
             result=analyze_resume(resume_text=resume_text,job_description=v.get("job_description",""))
@@ -70,7 +70,7 @@ class CoverLetterGenerateView(APIView):
         s=CoverLetterRequestSerializer(data=request.data);s.is_valid(raise_exception=True);v=s.validated_data
         available, quota = check_free_allowance(request.user.id, "cover_letter")
         if not available:
-            return Response({"detail": "You have used your 2 free cover-letter generations for this 30-day period.", "usage": quota}, status=429)
+            return Response({"code": "free_tier_limit", "feature": "cover_letter", "detail": "You’ve reached your free-plan limit of 2 cover-letter generations per 30-day period. Wait until your allowance resets or upgrade to Prospira Premium to continue.", "usage": quota}, status=429)
         try:content=generate_cover_letter(resume_text=v["resume_text"],job_description=v["job_description"],tone=v["tone"])
         except AnalyzerConfigurationError as e:return Response({"detail":str(e)},status=503)
         except AnalyzerRateLimitError as e:return Response({"detail":str(e)},status=429)

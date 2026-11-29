@@ -2484,3 +2484,50 @@ input,textarea,select { border-radius:9px; }
   background: #f1f4f8;
   cursor: not-allowed;
 }
+
+
+/* Structured certification and language entry layout */
+.credential-entry .credential-no-expiry {
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border: 1px solid #dce3ee;
+  border-radius: 6px;
+  background: #f8fafc;
+  cursor: pointer;
+}
+.credential-entry .credential-no-expiry span {
+  margin: 0;
+  color: #35445c;
+  font-size: 10px;
+  font-weight: 600;
+}
+.credential-entry .credential-no-expiry input {
+  width: 15px;
+  min-width: 15px;
+  min-height: 15px;
+  height: 15px;
+  margin: 0;
+  padding: 0;
+  accent-color: #315b9b;
+}
+.language-entry { align-items: end; }
+.language-entry .field { min-width: 0; flex: 1; }
+.builder-section .field select {
+  width: 100%;
+  min-height: 36px;
+  padding: 9px 10px;
+  border: 1px solid #dce3ee;
+  border-radius: 5px;
+  color: var(--ink);
+  background: #fff;
+  font-size: 10px;
+}
+@media (max-width: 600px) {
+  .language-entry { align-items: center; flex-wrap: wrap; }
+  .language-entry .field { flex-basis: calc(50% - 24px); }
+}

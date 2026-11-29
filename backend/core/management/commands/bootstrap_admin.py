@@ -16,7 +16,7 @@ class Command(BaseCommand):
         password = os.environ.get("PROSPIRA_BOOTSTRAP_ADMIN_PASSWORD", "")
 
         if not all((username, email, password)):
-            raise CommandError("All PROSPIRA_BOOTSTRAP_ADMIN_* variables are required.")
+            raise CommandError("All required bootstrap administrator environment variables must be set.")
         if len(username) < 3 or "@" not in email:
             raise CommandError("A valid username and email are required.")
         if len(password) < 8:

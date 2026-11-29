@@ -106,7 +106,6 @@ export default function PasswordRecovery() {
         {status === 'completed' ? (
           <div className="password-reset-complete" role="status">
             <span className="password-reset-success-icon"><CheckCircle2 size={27} strokeWidth={2.1} /></span>
-            <p>{success || 'Your password has been updated. You can now sign in.'}</p>
             <Link className="auth-minimal-submit password-reset-login" to="/login">Back to sign in</Link>
             <button type="button" className="password-reset-secondary" onClick={() => { sessionStorage.removeItem(TRACKING_KEY); localStorage.removeItem(TRACKING_KEY); setTrackingToken(''); setStatus('idle'); setSuccess(''); setError(''); setPassword(''); setConfirmPassword('') }}>Submit another request</button>
           </div>

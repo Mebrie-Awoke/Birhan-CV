@@ -53,13 +53,13 @@ export function getApiError(error) {
   if (!error?.response) {
     if (error?.code === 'ERR_CANCELED') return 'This request was cancelled. Please try again.'
     if (error?.code === 'ECONNABORTED') return 'The request took too long. Check your connection and try again.'
-    return 'We could not connect to Prospira. Check your internet connection and try again.'
+    return 'We could not connect to Birhan. Check your internet connection and try again.'
   }
 
   const { status, data } = error.response
 
   // Keep server exceptions and infrastructure details private.
-  if (status >= 500) return 'Prospira is temporarily unavailable. Please try again in a few moments.'
+  if (status >= 500) return 'Birhan is temporarily unavailable. Please try again in a few moments.'
   if (status === 429) {
     // PDF export has no provider-side rate limit; any 429 from this endpoint
     // represents the user's rolling free-plan export allowance.
@@ -70,7 +70,7 @@ export function getApiError(error) {
     if (quotaReached) {
       return typeof data?.detail === 'string' && data.detail.trim()
         ? data.detail
-        : 'You’ve reached your free-plan limit for this feature. Wait until your allowance resets or upgrade to Prospira Premium to continue.'
+        : 'You’ve reached your free-plan limit for this feature. Wait until your allowance resets or upgrade to Birhan Premium to continue.'
     }
     return 'This feature is temporarily receiving too many requests. Please wait a moment and try again.'
   }

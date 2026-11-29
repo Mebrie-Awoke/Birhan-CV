@@ -36,7 +36,7 @@ class ResumeListCreateAPIView(APIView):
         template=s.validated_data.get("template_identifier", "classic")
         premium_templates={"executive","technical","academic","creative","modern-serif","midnight","editorial","signature"}
         if template in premium_templates and not is_premium(request.user.id):
-            return Response({"detail":"This resume design is available with Prospira Premium."},status=403)
+            return Response({"detail":"This resume design is available with Birhan Premium."},status=403)
         now=datetime.now(timezone.utc)
         defaults={"template_identifier":"classic","phone":"","location":"","professional_title":"","links":[],"professional_summary":"","education":"","experience":"","skills":"","education_entries":[],"experience_entries":[],"skills_list":[],"projects":[],"certifications":[],"languages":[]}
         defaults.update(s.validated_data)
@@ -60,7 +60,7 @@ class ResumeDetailAPIView(APIView):
         premium_templates={"executive","technical","academic","creative","modern-serif","midnight","editorial","signature"}
         requested_template=update.get("template_identifier",d.get("template_identifier","classic"))
         if requested_template in premium_templates and requested_template != d.get("template_identifier") and not is_premium(request.user.id):
-            return Response({"detail":"This resume design is available with Prospira Premium."},status=403)
+            return Response({"detail":"This resume design is available with Birhan Premium."},status=403)
         update["updated_at"]=datetime.now(timezone.utc)
         collections()["resumes"].update_one({"_id":d["_id"],"user_id":request.user.id},{"$set":update})
         return Response(_output(collections()["resumes"].find_one({"_id":d["_id"]}),request))
@@ -116,7 +116,7 @@ class ResumePDFAPIView(APIView):
                 return Response({
                     "code": "free_tier_limit",
                     "feature": "resume_export",
-                    "detail": "You’ve reached your monthly free-plan PDF export limit." + reset_text + " Wait until your allowance resets or upgrade to Prospira Premium to export resumes now.",
+                    "detail": "You’ve reached your monthly free-plan PDF export limit." + reset_text + " Wait until your allowance resets or upgrade to Birhan Premium to export resumes now.",
                     "usage": quota,
                 }, status=429)
         response=HttpResponse(content,content_type="application/pdf")

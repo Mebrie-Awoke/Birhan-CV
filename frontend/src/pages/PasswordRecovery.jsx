@@ -87,7 +87,7 @@ export default function PasswordRecovery() {
   return (
     <main className="auth-minimal-page">
       <Link to="/" className="auth-minimal-brand" aria-label="Birhan home">
-        <span className="auth-minimal-mark" aria-hidden="true">B</span>
+        <span className="auth-minimal-mark" aria-hidden="true"><img src="/birhan-mark.svg" alt="" /></span>
         <span>Birhan</span>
       </Link>
       <section className="auth-minimal-card">

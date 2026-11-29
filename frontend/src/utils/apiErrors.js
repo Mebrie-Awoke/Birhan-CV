@@ -61,12 +61,15 @@ export function getApiError(error) {
   // Keep server exceptions and infrastructure details private.
   if (status >= 500) return 'Prospira is temporarily unavailable. Please try again in a few moments.'
   if (status === 429) {
-    if (data?.code === 'free_tier_limit') {
-      return typeof data.detail === 'string' && data.detail.trim()
+    const quotaReached = data?.code === 'free_tier_limit' || (
+      data?.usage && /free|allowance|monthly limit|30-day period/i.test(String(data?.detail || ''))
+    )
+    if (quotaReached) {
+      return typeof data?.detail === 'string' && data.detail.trim()
         ? data.detail
-        : 'You have used your free PDF export. Upgrade to Prospira Premium to export more resumes.'
+        : 'You’ve reached your free-plan limit for this feature. Wait until your allowance resets or upgrade to Prospira Premium to continue.'
     }
-    return 'You are making requests too quickly. Please wait a moment and try again.'
+    return 'This feature is temporarily receiving too many requests. Please wait a moment and try again.'
   }
   if (status === 413) return 'The uploaded file is too large. Choose a smaller file and try again.'
   if (status === 401) return 'Your session has expired or your sign-in details are incorrect. Please check them and try again.'

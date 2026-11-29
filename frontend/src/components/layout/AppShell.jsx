@@ -36,7 +36,7 @@ export default function AppShell() {
     {mobileOpen && <button className="mobile-backdrop" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
     <aside className={'sidebar' + (mobileOpen ? ' sidebar-open' : '')}>
       <NavLink to="/" className="brand-lockup" onClick={() => setMobileOpen(false)}>
-        <span className="brand-mark birhan-app-mark" aria-hidden="true">B</span>
+        <span className="brand-mark birhan-app-mark" aria-hidden="true"><img src="/birhan-mark.svg" alt="" /></span>
         <span><strong>Birhan</strong><small>Career workspace</small></span>
         <button className="mobile-close icon-button" aria-label="Close navigation" onClick={event => { event.preventDefault(); setMobileOpen(false) }}><X size={18} /></button>
       </NavLink>

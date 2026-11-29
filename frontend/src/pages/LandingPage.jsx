@@ -15,7 +15,7 @@ const steps = [
 ]
 
 function Brand() {
-  return <Link className="public-brand" to="/" aria-label="Birhan home"><span className="public-brand-mark birhan-brand-mark" aria-hidden="true">B</span><span>Birhan</span></Link>
+  return <Link className="public-brand" to="/" aria-label="Birhan home"><span className="public-brand-mark birhan-brand-mark" aria-hidden="true"><img src="/birhan-mark.svg" alt="" /></span><span>Birhan</span></Link>
 }
 
 function ResumeMockup() {

@@ -26,9 +26,21 @@ describe('getApiError', () => {
     )
   })
 
-  it('handles rate limiting without showing server details', () => {
+  it('explains when the free PDF export allowance is exhausted', () => {
+    expect(getApiError({
+      response: {
+        status: 429,
+        data: {
+          code: 'free_tier_limit',
+          detail: 'Your free PDF export has been used. Upgrade to Prospira Premium.',
+        },
+      },
+    })).toBe('Your free PDF export has been used. Upgrade to Prospira Premium.')
+  })
+
+  it('keeps genuine request throttling separate from plan limits', () => {
     expect(getApiError({
       response: { status: 429, data: { detail: 'Internal rate limit metadata' } },
-    })).toBe('You have made too many requests. Please wait a moment before trying again.')
+    })).toBe('You are making requests too quickly. Please wait a moment and try again.')
   })
 })

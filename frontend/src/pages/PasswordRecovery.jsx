@@ -6,11 +6,17 @@ import { getApiError } from '../utils/apiErrors'
 
 const TRACKING_KEY = 'prospira_password_reset_tracking'
 
+function readTrackingToken() {
+  const token = localStorage.getItem(TRACKING_KEY) || sessionStorage.getItem(TRACKING_KEY) || ''
+  if (token) localStorage.setItem(TRACKING_KEY, token)
+  return token
+}
+
 export default function PasswordRecovery() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [trackingToken, setTrackingToken] = useState(() => sessionStorage.getItem(TRACKING_KEY) || '')
+  const [trackingToken, setTrackingToken] = useState(readTrackingToken)
   const [status, setStatus] = useState(trackingToken ? 'pending' : 'idle')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -54,11 +60,13 @@ export default function PasswordRecovery() {
         const result = await authApi.completePasswordReset(trackingToken, password)
         setSuccess(result.detail || 'Your password has been updated. You can now sign in.')
         setStatus('completed')
+        localStorage.removeItem(TRACKING_KEY)
         sessionStorage.removeItem(TRACKING_KEY)
         setTrackingToken('')
       } else {
         const result = await authApi.requestPasswordReset(email.trim().toLowerCase())
         if (result.tracking_token) {
+          localStorage.setItem(TRACKING_KEY, result.tracking_token)
           sessionStorage.setItem(TRACKING_KEY, result.tracking_token)
           setTrackingToken(result.tracking_token)
           setStatus('pending')

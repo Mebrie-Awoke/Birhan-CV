@@ -1,8 +1,8 @@
-# Prospira
+# Birhan (ብርሃን)
 
 **Build a stronger resume. Present your potential. Move your career forward.**
 
-Prospira is a full-stack resume platform with professional resume templates, PDF export, profile photos, AI resume analysis, cover-letter generation, and manual Premium payment verification.
+Birhan is an AI-powered career platform with professional resume templates, PDF export, profile photos, AI resume analysis, cover-letter generation, and manual Premium payment verification.
 
 ## Stack
 

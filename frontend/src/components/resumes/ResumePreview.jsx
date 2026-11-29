@@ -11,7 +11,7 @@ function ContactLine({ resume, compact }) {
 
 function Section({ title, children, className = '' }) {
   if (!children) return null
-  return <section className={`preview-section ${className}`}><h3>{title}</h3>{children}</section>
+  return <section className={`preview-section ${className}`}><h2>{title}</h2>{children}</section>
 }
 
 function Experience({ entries = [], education = false }) {

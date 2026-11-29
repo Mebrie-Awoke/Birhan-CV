@@ -52,7 +52,19 @@ class TokenView(APIView):
     def post(self,request):
         identity=str(request.data.get("username","")).strip().casefold();password=request.data.get("password","")
         if not isinstance(password,str):password=""
-        doc=collections()["users"].find_one({"$or":[{"username_normalized":identity},{"email_normalized":identity}],"is_active":True,"is_banned":{"$ne":True}})
+        users=collections()["users"]
+        active_filter={"is_active":True,"is_banned":{"$ne":True}}
+        doc=users.find_one({"$and":[{"$or":[
+            {"username_normalized":identity},{"email_normalized":identity}
+        ]},active_filter]})
+        # Older MongoDB accounts may not have the normalized lookup fields.
+        # Preserve sign-in for those accounts using case-insensitive exact matches.
+        if not doc and identity:
+            escaped=re.escape(identity)
+            doc=users.find_one({"$and":[{"$or":[
+                {"username":{"$regex":f"^{escaped}$","$options":"i"}},
+                {"email":{"$regex":f"^{escaped}$","$options":"i"}}
+            ]},active_filter]})
         if not doc or not check_password(password,doc.get("password","")):return Response({"detail":"No active account found with the supplied credentials."},status=401)
         return Response({**issue_tokens(MongoUser(doc)),"username":doc.get("username",""),"first_name":doc.get("first_name",""),"last_name":doc.get("last_name",""),"is_staff":bool(doc.get("is_staff",False)),"is_superuser":bool(doc.get("is_superuser",False))})
 

@@ -29,10 +29,10 @@ function ResumeMockup() {
         </div>
         <div className="mock-contact">mebrie.awoke@example.com&nbsp; · &nbsp;Addis Ababa&nbsp; · &nbsp;portfolio.example</div>
         <div className="mock-rule" />
-        <section className="mock-section"><h4>PROFILE</h4><p>Product designer creating thoughtful digital experiences through research, systems thinking and close collaboration.</p></section>
-        <section className="mock-section"><h4>EXPERIENCE</h4><div className="mock-entry"><b>Software Developer</b><span>Example Technology · 2022 — Present</span><i /><i /><i className="short" /></div><div className="mock-entry"><b>Backend Developer</b><span>Sample Projects · 2019 — 2022</span><i /><i className="short" /></div></section>
-        <section className="mock-section"><h4>EDUCATION</h4><div className="mock-entry"><b>B.Sc. Information Systems</b><span>University Example · 2015 — 2019</span></div></section>
-        <section className="mock-section"><h4>CORE SKILLS</h4><div className="mock-skills"><span>Python</span><span>Django</span><span>React</span><span>APIs</span></div></section>
+        <section className="mock-section"><strong className="mock-section-heading">PROFILE</strong><p>Product designer creating thoughtful digital experiences through research, systems thinking and close collaboration.</p></section>
+        <section className="mock-section"><strong className="mock-section-heading">EXPERIENCE</strong><div className="mock-entry"><b>Software Developer</b><span>Example Technology · 2022 — Present</span><i /><i /><i className="short" /></div><div className="mock-entry"><b>Backend Developer</b><span>Sample Projects · 2019 — 2022</span><i /><i className="short" /></div></section>
+        <section className="mock-section"><strong className="mock-section-heading">EDUCATION</strong><div className="mock-entry"><b>B.Sc. Information Systems</b><span>University Example · 2015 — 2019</span></div></section>
+        <section className="mock-section"><strong className="mock-section-heading">CORE SKILLS</strong><div className="mock-skills"><span>Python</span><span>Django</span><span>React</span><span>APIs</span></div></section>
       </div>
       <div className="landing-floating-note"><span><Check size={15} /></span><div><b>A clearer first impression</b><small>Thoughtful structure. Your real story.</small></div></div>
       <div className="landing-floating-label"><FileText size={14} /> Resume studio</div>

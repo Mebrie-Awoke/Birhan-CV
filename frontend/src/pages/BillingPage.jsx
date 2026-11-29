@@ -51,7 +51,7 @@ export default function BillingPage() {
   const pending = (subscription?.payment_requests || []).some(item => item.status === 'pending')
 
   return <main className="billing-page">
-    <header className="page-title-row"><span className="page-icon"><CreditCard size={20} /></span><div><span className="eyebrow">PROSPIRA PLANS</span><h1>Plans and billing</h1><p>Upgrade your career workspace with Premium.</p></div></header>
+    <header className="page-title-row"><span className="page-icon"><CreditCard size={20} /></span><div><span className="eyebrow">BIRHAN PLANS</span><h1>Plans and billing</h1><p>Upgrade your career workspace with Premium.</p></div></header>
     {error && <div className="form-error" role="alert">{error}</div>}
     {notice && <div className="success-notice" role="status"><Check size={15} /> {notice}</div>}
     {loading ? <div className="state-panel"><LoaderCircle className="spin" size={20} /> Loading your plan…</div> : <>

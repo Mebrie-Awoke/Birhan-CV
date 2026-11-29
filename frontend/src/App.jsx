@@ -18,6 +18,7 @@ import MyResumes from './pages/MyResumes'
 import ResumeDetail from './pages/ResumeDetail'
 import ResumeBuilder from './pages/ResumeBuilder'
 import Templates from './pages/Templates'
+import { ThemeProvider } from './theme/ThemeContext'
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -95,5 +96,5 @@ function AppRoutes() {
 }
 
 export default function App() {
-  return <ErrorBoundary><BrowserRouter><AuthProvider><AppRoutes /></AuthProvider></BrowserRouter></ErrorBoundary>
+  return <ErrorBoundary><ThemeProvider><BrowserRouter><AuthProvider><AppRoutes /></AuthProvider></BrowserRouter></ThemeProvider></ErrorBoundary>
 }

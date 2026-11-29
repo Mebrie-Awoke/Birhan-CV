@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { Check, Eye, EyeOff, KeyRound, LoaderCircle, LockKeyhole, ShieldCheck, Sparkles, Sun, Moon, Monitor, Palette, UserRound, ExternalLink, LogOut } from 'lucide-react'
+import { Check, Eye, EyeOff, KeyRound, LoaderCircle, LockKeyhole, ShieldCheck, Sparkles, UserRound, ExternalLink, LogOut } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { accountApi } from '../api/account'
 import { getApiError } from '../utils/apiErrors'
 import { useAuth } from '../auth/AuthContext'
-import { useTheme } from '../theme/ThemeContext'
 
 export default function SettingsPage() {
   const [form, setForm] = useState({ current_password: '', new_password: '', confirm_password: '' })
@@ -12,7 +11,6 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const { theme, setTheme } = useTheme()
   const { username, logout } = useAuth()
   const navigate = useNavigate()
 
@@ -59,7 +57,7 @@ export default function SettingsPage() {
   return (
     <main className="settings-page">
       <header className="settings-page-heading">
-        <div><span className="eyebrow">PREFERENCES & SECURITY</span><h1>Settings</h1><p>Manage your appearance and account security.</p></div>
+        <div><span className="eyebrow">PREFERENCES & SECURITY</span><h1>Settings</h1><p>Manage your account security.</p></div>
         <span className="settings-heading-icon"><ShieldCheck size={22} /></span>
       </header>
 
@@ -90,24 +88,6 @@ export default function SettingsPage() {
         </section>
       </div>
 
-      <div className="settings-extra-grid">
-        <section className="settings-section-card">
-          <div className="settings-section-heading"><span><Palette size={17} /></span><div><h2>Appearance</h2></div></div>
-          <p>Choose how Birhan looks. System follows your device preference.</p>
-          <div className="settings-theme-options" role="group" aria-label="Theme preference">
-            <button type="button" className="settings-theme-option" aria-pressed={theme === 'light'} onClick={() => setTheme('light')}><Sun size={14} /> Light</button>
-            <button type="button" className="settings-theme-option" aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}><Moon size={14} /> Dark</button>
-            <button type="button" className="settings-theme-option" aria-pressed={theme === 'system'} onClick={() => setTheme('system')}><Monitor size={14} /> System</button>
-          </div>
-        </section>
-
-        <section className="settings-section-card">
-          <div className="settings-section-heading"><span><UserRound size={17} /></span><div><h2>Account</h2></div></div>
-          <p>Manage your personal information and sign-in session.</p>
-          <div className="settings-account-row"><div><strong>Username</strong><small>{username || 'Your Birhan account'}</small></div><Link className="settings-link-button" to="/profile">Profile <ExternalLink size={13} /></Link></div>
-          <div className="settings-account-row"><div><strong>Session</strong><small>Sign out of this device</small></div><button className="settings-signout-button" type="button" onClick={signOut}><LogOut size={13} /> Sign out</button></div>
-        </section>
-      </div>
     </main>
   )
 }

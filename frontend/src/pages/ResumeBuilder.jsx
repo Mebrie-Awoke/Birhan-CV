@@ -54,6 +54,8 @@ function normalizeResume(resume = {}) {
     skills_list: resume.skills_list?.length ? resume.skills_list : (resume.skills || '').split(/[,\n]/).map((skill) => skill.trim()).filter(Boolean),
     experience_entries: resume.experience_entries?.length ? resume.experience_entries : (resume.experience ? [{ description: resume.experience }] : []),
     education_entries: resume.education_entries?.length ? resume.education_entries : (resume.education ? [{ description: resume.education }] : []),
+    certifications: (resume.certifications || []).map((item) => typeof item === 'string' ? { name: item, issuer: '', issue_date: '', expiration_date: '', no_expiration: false, credential_id: '', credential_url: '' } : { name: '', issuer: '', issue_date: '', expiration_date: '', no_expiration: false, credential_id: '', credential_url: '', ...item }),
+    languages: (resume.languages || []).map((item) => typeof item === 'string' ? { name: item, proficiency: '' } : { name: '', proficiency: '', ...item }),
   }
 }
 
@@ -83,16 +85,40 @@ function EntryList({ title, items, fields, onChange, onAdd, onRemove, addLabel }
   )
 }
 
-function TextCollection({ title, items, onChange, onAdd, onRemove, placeholder }) {
+function CertificationCollection({ items, onChange, onAdd, onRemove }) {
   return (
     <div className="builder-entry-list">
       {items.map((item, index) => (
-        <div className="builder-inline-entry" key={index}>
-          <label className="field"><span>{title} {index + 1}</span><input value={item} onChange={(event) => onChange(index, event.target.value)} placeholder={placeholder} /></label>
-          <button type="button" className="entry-remove" onClick={() => onRemove(index)} aria-label={`Remove ${title.toLowerCase()} ${index + 1}`}><Trash2 size={15} /></button>
+        <section className="builder-entry credential-entry" key={index}>
+          <div className="builder-entry-heading"><strong>Certification {index + 1}</strong><button type="button" className="entry-remove" onClick={() => onRemove(index)} aria-label={`Remove certification ${index + 1}`}><Trash2 size={15} /> Remove</button></div>
+          <div className="builder-fields-grid">
+            <label className="field"><span>Certification name <em>required</em></span><input value={item.name || ''} onChange={(event) => onChange(index, 'name', event.target.value)} placeholder="e.g. AWS Certified Cloud Practitioner" /></label>
+            <label className="field"><span>Issuing organization <em>required</em></span><input value={item.issuer || ''} onChange={(event) => onChange(index, 'issuer', event.target.value)} placeholder="e.g. Amazon Web Services" /></label>
+            <label className="field"><span>Issue date</span><input type="month" value={item.issue_date || ''} onChange={(event) => onChange(index, 'issue_date', event.target.value)} /></label>
+            <label className="field"><span>Expiration date</span><input type="month" value={item.no_expiration ? '' : (item.expiration_date || '')} disabled={Boolean(item.no_expiration)} min={item.issue_date || undefined} onChange={(event) => onChange(index, 'expiration_date', event.target.value)} /></label>
+            <label className="field-checkbox credential-no-expiry"><input type="checkbox" checked={Boolean(item.no_expiration)} onChange={(event) => { onChange(index, 'no_expiration', event.target.checked); if (event.target.checked) onChange(index, 'expiration_date', '') }} /><span>This certification does not expire</span></label>
+            <label className="field"><span>Credential ID</span><input value={item.credential_id || ''} onChange={(event) => onChange(index, 'credential_id', event.target.value)} placeholder="Optional" /></label>
+            <label className="field field-full"><span>Credential URL</span><input type="url" value={item.credential_url || ''} onChange={(event) => onChange(index, 'credential_url', event.target.value)} placeholder="https://..." /></label>
+          </div>
+        </section>
+      ))}
+      <button className="button button-outline builder-add" type="button" onClick={onAdd}><Plus size={15} /> Add certification</button>
+    </div>
+  )
+}
+
+function LanguageCollection({ items, onChange, onAdd, onRemove }) {
+  const levels = ['Native', 'Fluent', 'Advanced', 'Intermediate', 'Basic']
+  return (
+    <div className="builder-entry-list">
+      {items.map((item, index) => (
+        <div className="builder-inline-entry language-entry" key={index}>
+          <label className="field"><span>Language {index + 1}</span><input value={item.name || ''} onChange={(event) => onChange(index, 'name', event.target.value)} placeholder="e.g. English" /></label>
+          <label className="field"><span>Proficiency</span><select value={item.proficiency || ''} onChange={(event) => onChange(index, 'proficiency', event.target.value)}><option value="">Select level</option>{levels.map((level) => <option key={level} value={level}>{level}</option>)}</select></label>
+          <button type="button" className="entry-remove" onClick={() => onRemove(index)} aria-label={`Remove language ${index + 1}`}><Trash2 size={15} /></button>
         </div>
       ))}
-      <button className="button button-outline builder-add" type="button" onClick={onAdd}><Plus size={15} /> Add {title.toLowerCase()}</button>
+      <button className="button button-outline builder-add" type="button" onClick={onAdd}><Plus size={15} /> Add language</button>
     </div>
   )
 }
@@ -135,8 +161,8 @@ export default function ResumeBuilder() {
       ? { ...entry, [key]: value, ...(key === 'currently_working' && value ? { end_date: '' } : {}) }
       : entry))
   }
-  function changeTextItem(group, index, value) {
-    update(group, resume[group].map((item, itemIndex) => itemIndex === index ? value : item))
+  function changeTextItem(group, index, key, value) {
+    update(group, resume[group].map((item, itemIndex) => itemIndex === index ? { ...item, [key]: value, ...(key === 'no_expiration' && value ? { expiration_date: '' } : {}) } : item))
   }
   function addEntry(group, value) {
     update(group, [...resume[group], value])
@@ -268,9 +294,9 @@ export default function ResumeBuilder() {
             {activeSection === 'summary' && <><div className="builder-section-heading"><span className="eyebrow">YOUR INTRODUCTION</span><h2>Professional summary</h2><p>Write a concise overview of your experience, strengths, and direction.</p></div><label className="field"><span>Summary</span><textarea rows={8} maxLength={1800} value={resume.professional_summary} onChange={(event) => update('professional_summary', event.target.value)} placeholder="Summarize your professional strengths and the impact you bring." /><small>{resume.professional_summary.length}/1800 characters</small></label></>}
             {activeSection === 'experience' && <><div className="builder-section-heading"><span className="eyebrow">YOUR CAREER STORY</span><h2>Work experience</h2><p>List roles in reverse chronological order, emphasizing results and impact.</p></div><EntryList title="Position" items={resume.experience_entries} fields={[...experienceFields, ['description', 'Description and achievements']]} onChange={(index, key, value) => updateEntry('experience_entries', index, key, value)} onAdd={() => addEntry('experience_entries', { employer: '', role: '', start_date: '', end_date: '', currently_working: false, description: '' })} onRemove={(index) => removeEntry('experience_entries', index)} addLabel="Add work experience" /></>}
             {activeSection === 'education' && <><div className="builder-section-heading"><span className="eyebrow">YOUR EDUCATION</span><h2>Education</h2><p>Add degrees, training, or other relevant qualifications.</p></div><EntryList title="Education" items={resume.education_entries} fields={[...educationFields, ['description', 'Details']]} onChange={(index, key, value) => updateEntry('education_entries', index, key, value)} onAdd={() => addEntry('education_entries', { institution: '', degree: '', start_date: '', end_date: '', description: '' })} onRemove={(index) => removeEntry('education_entries', index)} addLabel="Add education" /></>}
-            {activeSection === 'skills' && <><div className="builder-section-heading"><span className="eyebrow">WHAT YOU BRING</span><h2>Skills</h2><p>Add relevant tools, strengths, and areas of expertise.</p></div><TextCollection title="Skill" items={resume.skills_list} onChange={(index, value) => changeTextItem('skills_list', index, value)} onAdd={() => addEntry('skills_list', '')} onRemove={(index) => removeEntry('skills_list', index)} placeholder="e.g. Product strategy" /></>}
+            {activeSection === 'skills' && <><div className="builder-section-heading"><span className="eyebrow">WHAT YOU BRING</span><h2>Skills</h2><p>Add relevant tools, strengths, and areas of expertise.</p></div><TextCollection title="Skill" items={resume.skills_list} onChange={(index, value) => update('skills_list', resume.skills_list.map((item, itemIndex) => itemIndex === index ? value : item))} onAdd={() => addEntry('skills_list', '')} onRemove={(index) => removeEntry('skills_list', index)} placeholder="e.g. Product strategy" /></>}
             {activeSection === 'projects' && <><div className="builder-section-heading"><span className="eyebrow">SELECTED WORK</span><h2>Projects</h2><p>Showcase relevant work, outcomes, and portfolio links.</p></div><EntryList title="Project" items={resume.projects} fields={ [['name', 'Project name'], ['url', 'Project URL'], ['description', 'Description']] } onChange={(index, key, value) => updateEntry('projects', index, key, value)} onAdd={() => addEntry('projects', { name: '', url: '', description: '' })} onRemove={(index) => removeEntry('projects', index)} addLabel="Add project" /></>}
-            {activeSection === 'credentials' && <><div className="builder-section-heading"><span className="eyebrow">ADDITIONAL CREDENTIALS</span><h2>Certifications & languages</h2><p>Include additional qualifications that strengthen your profile.</p></div><h3 className="builder-subheading">Certifications</h3><TextCollection title="Certification" items={resume.certifications} onChange={(index, value) => changeTextItem('certifications', index, value)} onAdd={() => addEntry('certifications', '')} onRemove={(index) => removeEntry('certifications', index)} placeholder="Certification name" /><h3 className="builder-subheading">Languages</h3><TextCollection title="Language" items={resume.languages} onChange={(index, value) => changeTextItem('languages', index, value)} onAdd={() => addEntry('languages', '')} onRemove={(index) => removeEntry('languages', index)} placeholder="Language and proficiency" /></>}
+            {activeSection === 'credentials' && <><div className="builder-section-heading"><span className="eyebrow">ADDITIONAL CREDENTIALS</span><h2>Certifications & languages</h2><p>Include additional qualifications that strengthen your profile.</p></div><h3 className="builder-subheading">Certifications</h3><CertificationCollection items={resume.certifications} onChange={(index, key, value) => changeTextItem('certifications', index, key, value)} onAdd={() => addEntry('certifications', { name: '', issuer: '', issue_date: '', expiration_date: '', no_expiration: false, credential_id: '', credential_url: '' })} onRemove={(index) => removeEntry('certifications', index)} /><h3 className="builder-subheading">Languages</h3><LanguageCollection items={resume.languages} onChange={(index, key, value) => changeTextItem('languages', index, key, value)} onAdd={() => addEntry('languages', { name: '', proficiency: '' })} onRemove={(index) => removeEntry('languages', index)} /></>}
           </div>
           {error && <div className="form-error" role="alert">{error}</div>}
           <div className="builder-footer"><button type="button" className="button button-quiet" disabled={currentIndex <= 0 || saving} onClick={() => setActiveSection(sections[currentIndex - 1][0])}><ArrowLeft size={15} /> Previous</button><span>Section {currentIndex + 1} of {sections.length}</span>{currentIndex === sections.length - 1 ? <button type="submit" className="button button-primary" disabled={saving}>{saving ? <LoaderCircle className="spin" size={15} /> : <Check size={15} />}{saving ? 'Saving…' : 'Finish'}</button> : <button type="button" className="button button-outline" onClick={() => setActiveSection(sections[currentIndex + 1][0])}>Next <ArrowRight size={15} /></button>}</div>

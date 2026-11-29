@@ -54,7 +54,11 @@ export default function ResumePreview({ resume, template = 'classic', compact = 
       {project.description && <p>{project.description}</p>}
     </div>
   ))
-  const list = (items = []) => items.filter(Boolean).join('  ·  ')
+  const list = (items = []) => items.map((item) => {
+    if (!item) return ''
+    if (typeof item === 'string') return item
+    return [item.name, item.issuer, item.proficiency, item.issue_date, item.no_expiration ? 'No expiration' : item.expiration_date, item.credential_id, item.credential_url].filter(Boolean).join(' · ')
+  }).filter(Boolean).join('  ·  ')
 
   return (
     <article className={`resume-preview resume-template-${template} ${compact ? 'resume-preview-compact' : ''}`}>

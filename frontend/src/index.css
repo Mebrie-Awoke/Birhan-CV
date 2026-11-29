@@ -2293,3 +2293,43 @@ input,textarea,select { border-radius:9px; }
   transition: color .15s ease;
 }
 .password-reset-secondary:hover { color: #263f60; text-decoration: underline; }
+
+
+/* Password reset decision state */
+.password-reset-decision {
+  display: grid;
+  justify-items: center;
+  gap: 13px;
+  text-align: center;
+}
+.password-reset-decision-icon {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  margin: 0 0 2px;
+  border-radius: 50%;
+  color: #b4534b;
+  background: #fff0ee;
+}
+.password-reset-decision p {
+  max-width: 290px;
+  margin: 0 0 5px;
+  color: #687484;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.password-reset-retry {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 3px;
+  border-radius: 9px;
+}
+.password-reset-secondary-link {
+  padding: 7px 10px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.password-reset-secondary-link:hover { color: #263f60; text-decoration: underline; }

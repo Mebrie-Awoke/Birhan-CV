@@ -2341,3 +2341,97 @@ input,textarea,select { border-radius:9px; }
 .birhan-app-mark { width: 42px; height: 42px; flex-basis: 42px; }
 .birhan-brand-mark { width: 42px; height: 42px; }
 .auth-minimal-mark { width: 40px; height: 40px; }
+
+
+/* Responsive layout corrections across the complete Birhan workspace.
+   Keep the mobile content column full-width; the desktop sidebar offset must
+   never remain applied after the sidebar becomes an off-canvas drawer. */
+.app-frame { width: 100%; min-width: 0; overflow-x: clip; }
+.main-column { min-width: 0; }
+
+@media (max-width: 760px) {
+  .main-column {
+    width: 100% !important;
+    max-width: 100%;
+    min-width: 0;
+    margin-left: 0 !important;
+  }
+  .page-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 20px 16px 40px;
+  }
+  .page-content > *,
+  .dashboard-page > *,
+  .plain-page > *,
+  .form-page > *,
+  .detail-page > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .topbar { width: 100%; min-width: 0; }
+  .hero-banner { grid-template-columns: minmax(0, 1fr); }
+  .hero-copy { min-width: 0; padding: 26px 22px 20px; }
+  .hero-copy h1 { overflow-wrap: anywhere; }
+  .hero-copy p { max-width: 100%; }
+  .hero-visual { min-width: 0; }
+  .dashboard-intro,
+  .section-heading-row,
+  .admin-heading,
+  .settings-page-heading {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .resume-card { min-width: 0; }
+  .resume-main { min-width: 0; }
+  .form-grid-three,
+  .form-grid-two,
+  .settings-layout,
+  .cover-letter-layout,
+  .job-match-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-panel,
+  .admin-table-wrap { max-width: 100%; min-width: 0; }
+  .admin-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .admin-table { min-width: 620px; }
+  .admin-tabs { max-width: 100%; }
+  .search-control { width: 100%; max-width: 100%; }
+  .resume-form,
+  .settings-main-card,
+  .billing-manual-payment,
+  .billing-payment-history,
+  .analyzer-form,
+  .analyzer-results { min-width: 0; max-width: 100%; }
+  .field input,
+  .field textarea,
+  .field select,
+  input,
+  textarea,
+  select { max-width: 100%; }
+  .detail-actions,
+  .form-footer,
+  .settings-form-footer { flex-wrap: wrap; }
+}
+
+@media (max-width: 480px) {
+  .page-content { padding: 17px 13px 34px; }
+  .topbar { padding-right: 12px; padding-left: 12px; }
+  .account-name { max-width: 90px; }
+  .hero-copy { padding: 22px 18px 18px; }
+  .hero-copy h1 { font-size: clamp(24px, 7vw, 29px); }
+  .dashboard-intro { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .section-heading-row { align-items: stretch; }
+  .section-actions { width: 100%; flex-wrap: wrap; }
+  .section-actions > * { min-width: 0; }
+  .admin-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .admin-metric { min-width: 0; padding: 11px; }
+  .admin-metric strong { font-size: 18px; }
+  .admin-panel-head { padding: 15px; }
+  .admin-tabs { padding-right: 12px; padding-left: 12px; }
+  .resume-form,
+  .settings-main-card { padding: 15px 13px; }
+  .page-title-row { align-items: flex-start; }
+  .page-title-row h1 { overflow-wrap: anywhere; }
+}

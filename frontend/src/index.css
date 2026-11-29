@@ -2247,3 +2247,49 @@ input,textarea,select { border-radius:9px; }
   outline: 3px solid #155eef;
   outline-offset: 3px;
 }
+
+
+/* Password reset completion state */
+.password-reset-complete {
+  display: grid;
+  justify-items: center;
+  gap: 13px;
+  text-align: center;
+}
+.password-reset-success-icon {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  margin: 0 0 2px;
+  border-radius: 50%;
+  color: #16845b;
+  background: #eaf7f0;
+}
+.password-reset-complete p {
+  max-width: 285px;
+  margin: 0 0 5px;
+  color: #687484;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.password-reset-login {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 3px;
+  border-radius: 9px;
+  text-decoration: none;
+}
+.password-reset-login:hover { color: #fff; text-decoration: none; }
+.password-reset-secondary {
+  padding: 7px 10px;
+  border: 0;
+  color: #64748b;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color .15s ease;
+}
+.password-reset-secondary:hover { color: #263f60; text-decoration: underline; }

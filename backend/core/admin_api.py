@@ -90,10 +90,28 @@ class AdminCollectionAPIView(APIView):
         if section == "settings":
             doc = collections()[name].find_one({"_id": "platform"})
             return Response({"count": 1 if doc else 0, "results": [_clean(doc)] if doc else [], "limit": limit, "offset": skip})
-        docs = collections()[name].find(query).sort("_id", -1).skip(skip).limit(limit)
+        docs = list(collections()[name].find(query).sort("_id", -1).skip(skip).limit(limit))
+        results = [_clean(doc) for doc in docs]
+        if section == "subscriptions":
+            user_ids = {
+                str(doc.get("user_id"))
+                for doc in docs
+                if doc.get("user_id") and ObjectId.is_valid(str(doc.get("user_id")))
+            }
+            user_docs = collections()["users"].find(
+                {"_id": {"$in": [ObjectId(user_id) for user_id in user_ids]}}
+            ) if user_ids else []
+            users_by_id = {str(user["_id"]): user for user in user_docs}
+            for record in results:
+                user = users_by_id.get(str(record.get("user_id")), {})
+                first_name = str(user.get("first_name", "")).strip()
+                last_name = str(user.get("last_name", "")).strip()
+                record["full_name"] = " ".join(part for part in (first_name, last_name) if part)
+                record["username"] = user.get("username", "")
+                record["email"] = user.get("email", "")
         return Response({
             "count": collections()[name].count_documents(query),
-            "results": [_clean(doc) for doc in docs],
+            "results": results,
             "limit": limit,
             "offset": skip,
         })

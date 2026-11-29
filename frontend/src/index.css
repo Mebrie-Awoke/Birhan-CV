@@ -855,7 +855,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .button-outline:hover { background: #e6fffb; }
 .page-icon, .empty-icon, .context-mark { color: #0f766e; background: #e6fffb; }
 
-.landing-page { min-height: 100vh; overflow: hidden; color: #102a43; background: #fff; }
+.landing-page { min-height: 100vh; overflow-x: clip; color: #102a43; background: #fff; }
 .public-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(217,226,236,.8); background: rgba(255,255,255,.94); backdrop-filter: blur(14px); }
 .public-nav-inner { width: min(1160px, calc(100% - 64px)); min-height: 76px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
 .public-brand { display: inline-flex; align-items: center; gap: 10px; color: #102a43; font-family: Manrope, sans-serif; font-size: 23px; font-weight: 800; letter-spacing: -1.1px; }

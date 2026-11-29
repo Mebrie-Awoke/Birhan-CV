@@ -13,8 +13,12 @@ export const authApi = {
     const { data } = await api.post('/account/auth/password-reset/request/', { email })
     return data
   },
-  async completePasswordReset(token, password) {
-    const { data } = await api.post('/account/auth/password-reset/confirm/', { token, password })
+  async getPasswordResetStatus(trackingToken) {
+    const { data } = await api.post('/account/auth/password-reset/status/', { tracking_token: trackingToken })
+    return data
+  },
+  async completePasswordReset(trackingToken, password) {
+    const { data } = await api.post('/account/auth/password-reset/confirm/', { tracking_token: trackingToken, password })
     return data
   },
   async google(credential) {

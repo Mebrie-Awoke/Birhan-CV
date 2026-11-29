@@ -22,7 +22,7 @@ import httpx
 def health_check(request):
     try:ping()
     except Exception:return JsonResponse({"status":"unavailable","database":"unreachable"},status=503)
-    return JsonResponse({"status":"ok","service":"Prospira API","database":"mongodb"})
+    return JsonResponse({"status":"ok","service":"Birhan API","database":"mongodb"})
 
 class RegisterView(APIView):
     permission_classes=[AllowAny];authentication_classes=[]

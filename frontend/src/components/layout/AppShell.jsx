@@ -32,7 +32,7 @@ export default function AppShell() {
     return () => { document.removeEventListener('pointerdown', closeMenu); document.removeEventListener('keydown', closeMenu) }
   }, [])
   useEffect(() => { setMobileOpen(false); setMenuOpen(false) }, [location.pathname])
-  return <div className="app-frame">
+  return <div className="app-frame">\n    <a className="skip-link" href="#main-content">Skip to main content</a>
     {mobileOpen && <button className="mobile-backdrop" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
     <aside className={'sidebar' + (mobileOpen ? ' sidebar-open' : '')}>
       <NavLink to="/" className="brand-lockup" onClick={() => setMobileOpen(false)}>
@@ -48,7 +48,7 @@ export default function AppShell() {
       <div className="sidebar-spacer" />
       <div className="sidebar-foot">PROSPIRA</div>
     </aside>
-    <main className="main-column">
+    <main className="main-column" id="main-content" tabIndex="-1">
       <header className="topbar">
         <button className="mobile-menu icon-button" aria-label="Open navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}><Menu size={19} /></button>
         <div className="topbar-context"><span>{currentPage?.label || (location.pathname.startsWith('/admin') ? 'Administration' : 'Career workspace')}</span></div>
